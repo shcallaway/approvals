@@ -1,0 +1,2339 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Approvals API v1",
+  "version": "v1",
+  "$defs": {
+    "ApprovalRequest": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "request"
+        },
+        "id": {
+          "type": "string"
+        },
+        "operation": {
+          "type": "string",
+          "description": "\"<server slug>:<operation>\""
+        },
+        "slug": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "shadow",
+            "pending",
+            "approved",
+            "executing",
+            "done",
+            "failed",
+            "denied",
+            "expired",
+            "skipped"
+          ]
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "shadow",
+            "enforce"
+          ]
+        },
+        "strength": {
+          "type": "string",
+          "enum": [
+            "any",
+            "strong"
+          ]
+        },
+        "rule": {
+          "type": "string"
+        },
+        "rule_label": {
+          "type": "string"
+        },
+        "requested_by": {
+          "type": "string"
+        },
+        "client": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "read_only": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "args_hash": {
+          "type": "string"
+        },
+        "args_preview": {},
+        "created_at": {
+          "type": "string",
+          "description": "ISO 8601 timestamp"
+        },
+        "expires_at": {
+          "type": "string",
+          "description": "ISO 8601 timestamp"
+        },
+        "decided_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "description": "ISO 8601 timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "decision_method": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "decision_via": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "executed_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "description": "ISO 8601 timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "batch_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "batch_index": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "methods": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "\"web\" (always), \"discord\" (any-strength only), \"webhook:<name>\""
+          }
+        },
+        "passkey_required": {
+          "type": "boolean"
+        },
+        "url": {
+          "type": "string"
+        },
+        "judge_reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "operation",
+        "slug",
+        "status",
+        "mode",
+        "strength",
+        "rule",
+        "rule_label",
+        "requested_by",
+        "client",
+        "read_only",
+        "args_hash",
+        "args_preview",
+        "created_at",
+        "expires_at",
+        "decided_at",
+        "decision_method",
+        "decision_via",
+        "executed_at",
+        "batch_id",
+        "batch_index",
+        "methods",
+        "passkey_required",
+        "url",
+        "judge_reason"
+      ],
+      "additionalProperties": false
+    },
+    "ApprovalBatch": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "batch"
+        },
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "running",
+            "done",
+            "partial",
+            "failed",
+            "denied",
+            "expired"
+          ]
+        },
+        "strength": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "any",
+                "strong"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "item_count": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "gated_count": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "requested_by": {
+          "type": "string"
+        },
+        "client": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "created_at": {
+          "type": "string",
+          "description": "ISO 8601 timestamp"
+        },
+        "expires_at": {
+          "type": "string",
+          "description": "ISO 8601 timestamp"
+        },
+        "decided_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "description": "ISO 8601 timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "decision_method": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "decision_via": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "methods": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "\"web\" (always), \"discord\" (any-strength only), \"webhook:<name>\""
+          }
+        },
+        "passkey_required": {
+          "type": "boolean"
+        },
+        "url": {
+          "type": "string"
+        },
+        "judge_flagged": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ApprovalBatchItem"
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "title",
+        "status",
+        "strength",
+        "item_count",
+        "gated_count",
+        "requested_by",
+        "client",
+        "created_at",
+        "expires_at",
+        "decided_at",
+        "decision_method",
+        "decision_via",
+        "methods",
+        "passkey_required",
+        "url",
+        "judge_flagged",
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    "ApprovalBatchItem": {
+      "type": "object",
+      "properties": {
+        "index": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991,
+          "description": "1-based run position"
+        },
+        "operation": {
+          "type": "string"
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "gated": {
+          "type": "boolean"
+        },
+        "request_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "approved",
+            "running",
+            "done",
+            "failed",
+            "skipped",
+            "denied",
+            "expired"
+          ]
+        },
+        "rule": {
+          "type": "string"
+        },
+        "rule_label": {
+          "type": "string"
+        },
+        "strength": {
+          "type": "string",
+          "enum": [
+            "any",
+            "strong"
+          ]
+        },
+        "read_only": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "args_hash": {
+          "type": "string"
+        },
+        "args_preview": {},
+        "ran_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "description": "ISO 8601 timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "is_error": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "judge": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "verdict": {
+                  "type": "string",
+                  "enum": [
+                    "approve",
+                    "escalate"
+                  ]
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "verdict",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "index",
+        "operation",
+        "note",
+        "gated",
+        "request_id",
+        "status",
+        "rule",
+        "rule_label",
+        "strength",
+        "read_only",
+        "args_hash",
+        "args_preview",
+        "ran_at",
+        "is_error",
+        "judge"
+      ],
+      "additionalProperties": false
+    },
+    "ApprovalList": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "recent"
+          ]
+        },
+        "requests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ApprovalRequest"
+          }
+        },
+        "batches": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ApprovalBatch"
+          }
+        }
+      },
+      "required": [
+        "status",
+        "requests",
+        "batches"
+      ],
+      "additionalProperties": false
+    },
+    "Passkey": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "rp_id": {
+          "type": "string"
+        },
+        "created_at": {
+          "type": "string",
+          "description": "ISO 8601 timestamp"
+        },
+        "last_used_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "description": "ISO 8601 timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "rp_id",
+        "created_at",
+        "last_used_at"
+      ],
+      "additionalProperties": false
+    },
+    "PasskeyList": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "off",
+            "shadow",
+            "enforce"
+          ]
+        },
+        "configured_mode": {
+          "type": "string",
+          "enum": [
+            "off",
+            "shadow",
+            "enforce"
+          ]
+        },
+        "rp_id": {
+          "type": "string"
+        },
+        "passkeys": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Passkey"
+          }
+        }
+      },
+      "required": [
+        "mode",
+        "configured_mode",
+        "rp_id",
+        "passkeys"
+      ],
+      "additionalProperties": false
+    },
+    "PolicyList": {
+      "type": "object",
+      "properties": {
+        "policies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "slug": {
+                "type": "string"
+              },
+              "policy": {
+                "$ref": "#/$defs/ApprovalPolicy"
+              }
+            },
+            "required": [
+              "slug",
+              "policy"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "policies"
+      ],
+      "additionalProperties": false
+    },
+    "ApprovalPolicy": {
+      "type": "object",
+      "properties": {
+        "default": {
+          "default": "none",
+          "type": "string",
+          "enum": [
+            "none",
+            "writes",
+            "all"
+          ]
+        },
+        "tools": {
+          "default": {},
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "pattern": "^[A-Za-z0-9_.*:\\-/]+$"
+          },
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "never",
+                  "always",
+                  "writes"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "when": {
+                    "anyOf": [
+                      {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "new_recipient",
+                              "outside_owner"
+                            ]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "new_recipient": {
+                                "type": "object",
+                                "properties": {
+                                  "keys": {
+                                    "minItems": 1,
+                                    "maxItems": 10,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 200,
+                                      "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$"
+                                    }
+                                  },
+                                  "lookup": {
+                                    "type": "object",
+                                    "properties": {
+                                      "operation": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 200,
+                                        "pattern": "^[A-Za-z0-9_.\\-/]+$"
+                                      },
+                                      "args": {
+                                        "type": "object",
+                                        "propertyNames": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 100,
+                                          "pattern": "^[A-Za-z0-9_-]+$"
+                                        },
+                                        "additionalProperties": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 200,
+                                          "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$"
+                                        }
+                                      }
+                                    },
+                                    "required": [
+                                      "operation",
+                                      "args"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "required": [
+                                  "keys"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "new_recipient"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "arg": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200
+                              },
+                              "equals": {
+                                "type": [
+                                  "string",
+                                  "number",
+                                  "boolean"
+                                ]
+                              },
+                              "matches": {
+                                "type": "string",
+                                "maxLength": 500
+                              },
+                              "in": {
+                                "maxItems": 100,
+                                "type": "array",
+                                "items": {
+                                  "type": [
+                                    "string",
+                                    "number",
+                                    "boolean"
+                                  ]
+                                }
+                              },
+                              "not_in": {
+                                "minItems": 1,
+                                "maxItems": 1000,
+                                "type": "array",
+                                "items": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "maxLength": 500
+                                    },
+                                    {
+                                      "type": "number"
+                                    },
+                                    {
+                                      "type": "boolean"
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            "required": [
+                              "arg"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "any": {
+                            "minItems": 1,
+                            "maxItems": 10,
+                            "type": "array",
+                            "items": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "const": "outside_owner"
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "arg": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 200
+                                    },
+                                    "equals": {
+                                      "type": [
+                                        "string",
+                                        "number",
+                                        "boolean"
+                                      ]
+                                    },
+                                    "matches": {
+                                      "type": "string",
+                                      "maxLength": 500
+                                    },
+                                    "in": {
+                                      "maxItems": 100,
+                                      "type": "array",
+                                      "items": {
+                                        "type": [
+                                          "string",
+                                          "number",
+                                          "boolean"
+                                        ]
+                                      }
+                                    },
+                                    "not_in": {
+                                      "minItems": 1,
+                                      "maxItems": 1000,
+                                      "type": "array",
+                                      "items": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string",
+                                            "maxLength": 500
+                                          },
+                                          {
+                                            "type": "number"
+                                          },
+                                          {
+                                            "type": "boolean"
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  },
+                                  "required": [
+                                    "arg"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "any"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "all": {
+                            "minItems": 1,
+                            "maxItems": 10,
+                            "type": "array",
+                            "items": {
+                              "anyOf": [
+                                {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "new_recipient",
+                                        "outside_owner"
+                                      ]
+                                    },
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "new_recipient": {
+                                          "type": "object",
+                                          "properties": {
+                                            "keys": {
+                                              "minItems": 1,
+                                              "maxItems": 10,
+                                              "type": "array",
+                                              "items": {
+                                                "type": "string",
+                                                "minLength": 1,
+                                                "maxLength": 200,
+                                                "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$"
+                                              }
+                                            },
+                                            "lookup": {
+                                              "type": "object",
+                                              "properties": {
+                                                "operation": {
+                                                  "type": "string",
+                                                  "minLength": 1,
+                                                  "maxLength": 200,
+                                                  "pattern": "^[A-Za-z0-9_.\\-/]+$"
+                                                },
+                                                "args": {
+                                                  "type": "object",
+                                                  "propertyNames": {
+                                                    "type": "string",
+                                                    "minLength": 1,
+                                                    "maxLength": 100,
+                                                    "pattern": "^[A-Za-z0-9_-]+$"
+                                                  },
+                                                  "additionalProperties": {
+                                                    "type": "string",
+                                                    "minLength": 1,
+                                                    "maxLength": 200,
+                                                    "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$"
+                                                  }
+                                                }
+                                              },
+                                              "required": [
+                                                "operation",
+                                                "args"
+                                              ],
+                                              "additionalProperties": false
+                                            }
+                                          },
+                                          "required": [
+                                            "keys"
+                                          ],
+                                          "additionalProperties": false
+                                        }
+                                      },
+                                      "required": [
+                                        "new_recipient"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "arg": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 200
+                                        },
+                                        "equals": {
+                                          "type": [
+                                            "string",
+                                            "number",
+                                            "boolean"
+                                          ]
+                                        },
+                                        "matches": {
+                                          "type": "string",
+                                          "maxLength": 500
+                                        },
+                                        "in": {
+                                          "maxItems": 100,
+                                          "type": "array",
+                                          "items": {
+                                            "type": [
+                                              "string",
+                                              "number",
+                                              "boolean"
+                                            ]
+                                          }
+                                        },
+                                        "not_in": {
+                                          "minItems": 1,
+                                          "maxItems": 1000,
+                                          "type": "array",
+                                          "items": {
+                                            "anyOf": [
+                                              {
+                                                "type": "string",
+                                                "maxLength": 500
+                                              },
+                                              {
+                                                "type": "number"
+                                              },
+                                              {
+                                                "type": "boolean"
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      },
+                                      "required": [
+                                        "arg"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "any": {
+                                      "minItems": 1,
+                                      "maxItems": 10,
+                                      "type": "array",
+                                      "items": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string",
+                                            "const": "outside_owner"
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "arg": {
+                                                "type": "string",
+                                                "minLength": 1,
+                                                "maxLength": 200
+                                              },
+                                              "equals": {
+                                                "type": [
+                                                  "string",
+                                                  "number",
+                                                  "boolean"
+                                                ]
+                                              },
+                                              "matches": {
+                                                "type": "string",
+                                                "maxLength": 500
+                                              },
+                                              "in": {
+                                                "maxItems": 100,
+                                                "type": "array",
+                                                "items": {
+                                                  "type": [
+                                                    "string",
+                                                    "number",
+                                                    "boolean"
+                                                  ]
+                                                }
+                                              },
+                                              "not_in": {
+                                                "minItems": 1,
+                                                "maxItems": 1000,
+                                                "type": "array",
+                                                "items": {
+                                                  "anyOf": [
+                                                    {
+                                                      "type": "string",
+                                                      "maxLength": 500
+                                                    },
+                                                    {
+                                                      "type": "number"
+                                                    },
+                                                    {
+                                                      "type": "boolean"
+                                                    }
+                                                  ]
+                                                }
+                                              }
+                                            },
+                                            "required": [
+                                              "arg"
+                                            ],
+                                            "additionalProperties": false
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  },
+                                  "required": [
+                                    "any"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "all"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "when"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "methods": {
+          "default": [
+            "web",
+            "discord"
+          ],
+          "maxItems": 10,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          }
+        },
+        "strength": {
+          "default": "any",
+          "type": "string",
+          "enum": [
+            "any",
+            "strong"
+          ]
+        },
+        "pinned": {
+          "default": [],
+          "maxItems": 100,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "pattern": "^[A-Za-z0-9_.*:\\-/]+$"
+          }
+        },
+        "grant_ttl": {
+          "type": "string",
+          "pattern": "^\\d+(s|m|h)$"
+        }
+      },
+      "required": [
+        "default",
+        "tools",
+        "methods",
+        "strength",
+        "pinned"
+      ],
+      "additionalProperties": false
+    },
+    "RequestDecision": {
+      "type": "object",
+      "properties": {
+        "decision": {
+          "type": "string",
+          "enum": [
+            "approved",
+            "denied"
+          ]
+        },
+        "assertion": {
+          "description": "WebAuthn AuthenticationResponseJSON"
+        }
+      },
+      "required": [
+        "decision"
+      ],
+      "additionalProperties": false
+    },
+    "Selection": {
+      "type": "object",
+      "properties": {
+        "itemIds": {
+          "minItems": 1,
+          "maxItems": 200,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        },
+        "selected": {
+          "minItems": 1,
+          "maxItems": 200,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "BatchDecision": {
+      "type": "object",
+      "properties": {
+        "decision": {
+          "type": "string",
+          "enum": [
+            "approved",
+            "denied"
+          ]
+        },
+        "itemIds": {
+          "maxItems": 200,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        },
+        "selected": {
+          "maxItems": 200,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        },
+        "assertion": {
+          "description": "WebAuthn AuthenticationResponseJSON"
+        }
+      },
+      "required": [
+        "decision"
+      ],
+      "additionalProperties": false
+    },
+    "StepUpOptions": {
+      "type": "object",
+      "properties": {
+        "purpose": {
+          "type": "string",
+          "enum": [
+            "passkey-add",
+            "passkey-delete",
+            "policy",
+            "auto-approve",
+            "pins"
+          ]
+        }
+      },
+      "required": [
+        "purpose"
+      ],
+      "additionalProperties": false
+    },
+    "BulkOptions": {
+      "type": "object",
+      "properties": {
+        "decision": {
+          "type": "string",
+          "const": "approved"
+        },
+        "items": {
+          "minItems": 1,
+          "maxItems": 100,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "request",
+                  "batch"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              }
+            },
+            "required": [
+              "kind",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "decision",
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    "BulkDecision": {
+      "type": "object",
+      "properties": {
+        "decision": {
+          "type": "string",
+          "enum": [
+            "approved",
+            "denied"
+          ]
+        },
+        "items": {
+          "minItems": 1,
+          "maxItems": 100,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "request",
+                  "batch"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              }
+            },
+            "required": [
+              "kind",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "assertion": {
+          "description": "WebAuthn AuthenticationResponseJSON"
+        }
+      },
+      "required": [
+        "decision",
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    "BulkDecisionResult": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "type": "boolean",
+          "const": true
+        },
+        "decision": {
+          "type": "string",
+          "enum": [
+            "approved",
+            "denied"
+          ]
+        },
+        "decided": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "already_decided": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "expired": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "request",
+                  "batch"
+                ]
+              },
+              "id": {
+                "type": "string"
+              },
+              "outcome": {
+                "type": "string",
+                "enum": [
+                  "decided",
+                  "already_decided",
+                  "expired",
+                  "failed"
+                ]
+              },
+              "status": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "outcome",
+              "status"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "ok",
+        "decision",
+        "decided",
+        "already_decided",
+        "expired",
+        "failed",
+        "results"
+      ],
+      "additionalProperties": false
+    },
+    "PasskeyRegister": {
+      "type": "object",
+      "properties": {
+        "response": {
+          "description": "WebAuthn RegistrationResponseJSON"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 80
+        }
+      },
+      "required": [
+        "response"
+      ],
+      "additionalProperties": false
+    },
+    "PolicySet": {
+      "type": "object",
+      "properties": {
+        "policy": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ApprovalPolicy"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "assertion": {
+          "description": "WebAuthn AuthenticationResponseJSON"
+        }
+      },
+      "required": [
+        "policy"
+      ],
+      "additionalProperties": false
+    },
+    "DecisionResult": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "type": "boolean",
+          "const": true
+        },
+        "status": {
+          "type": "string"
+        },
+        "approved": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "skipped": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "denied": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "ok",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "PushVapidKey": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "public_key": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "enabled",
+        "public_key"
+      ],
+      "additionalProperties": false
+    },
+    "PushDevices": {
+      "type": "object",
+      "properties": {
+        "devices": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "fingerprint": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "created_at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              }
+            },
+            "required": [
+              "fingerprint",
+              "label",
+              "created_at"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "devices"
+      ],
+      "additionalProperties": false
+    },
+    "PushSubscribe": {
+      "type": "object",
+      "properties": {
+        "endpoint": {
+          "type": "string",
+          "maxLength": 2048,
+          "format": "uri"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "keys": {
+          "type": "object",
+          "properties": {
+            "p256dh": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "auth": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          },
+          "required": [
+            "p256dh",
+            "auth"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "endpoint",
+        "keys"
+      ],
+      "additionalProperties": false
+    },
+    "PushUnsubscribe": {
+      "type": "object",
+      "properties": {
+        "endpoint": {
+          "type": "string",
+          "maxLength": 2048,
+          "format": "uri"
+        }
+      },
+      "required": [
+        "endpoint"
+      ],
+      "additionalProperties": false
+    },
+    "PushTest": {
+      "type": "object",
+      "properties": {
+        "endpoint": {
+          "type": "string",
+          "maxLength": 2048,
+          "format": "uri"
+        }
+      },
+      "additionalProperties": false
+    },
+    "PushResult": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "type": "boolean",
+          "const": true
+        },
+        "subscriptions": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "sent": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "removed": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "ok"
+      ],
+      "additionalProperties": false
+    },
+    "AutoApproveCreate": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "default": "all",
+          "type": "string",
+          "enum": [
+            "ai",
+            "all"
+          ]
+        },
+        "servers": {
+          "maxItems": 100,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "slug": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40,
+                "pattern": "^[a-z0-9][a-z0-9-]*$"
+              },
+              "tools": {
+                "maxItems": 100,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              }
+            },
+            "required": [
+              "slug"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "duration_seconds": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 60,
+              "maximum": 86400
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "assertion": {
+          "description": "WebAuthn AuthenticationResponseJSON"
+        }
+      },
+      "required": [
+        "kind",
+        "servers",
+        "duration_seconds"
+      ],
+      "additionalProperties": false
+    },
+    "AutoApproveWindow": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "ai",
+            "all"
+          ]
+        },
+        "servers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "slug": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40,
+                "pattern": "^[a-z0-9][a-z0-9-]*$"
+              },
+              "tools": {
+                "maxItems": 100,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              }
+            },
+            "required": [
+              "slug"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "created_at": {
+          "type": "string",
+          "description": "ISO 8601 timestamp"
+        },
+        "expires_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "description": "ISO 8601 timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "seconds_left": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "created_via": {
+          "type": "string"
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "calls": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "held": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "servers",
+        "created_at",
+        "expires_at",
+        "seconds_left",
+        "created_via",
+        "reason",
+        "calls",
+        "held"
+      ],
+      "additionalProperties": false
+    },
+    "AutoApprovedCall": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "window_id": {
+          "type": "string"
+        },
+        "operation": {
+          "type": "string"
+        },
+        "slug": {
+          "type": "string"
+        },
+        "requested_by": {
+          "type": "string"
+        },
+        "created_at": {
+          "type": "string",
+          "description": "ISO 8601 timestamp"
+        },
+        "judge_reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "window_id",
+        "operation",
+        "slug",
+        "requested_by",
+        "created_at",
+        "judge_reason"
+      ],
+      "additionalProperties": false
+    },
+    "AutoApproveState": {
+      "type": "object",
+      "properties": {
+        "window": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AutoApproveWindow"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "recent": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AutoApprovedCall"
+          }
+        },
+        "recent_batches": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "window_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "requested_by": {
+                "type": "string"
+              },
+              "created_at": {
+                "type": "string",
+                "description": "ISO 8601 timestamp"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "pending",
+                  "running",
+                  "done",
+                  "partial",
+                  "failed",
+                  "denied",
+                  "expired"
+                ]
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "index": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "operation": {
+                      "type": "string"
+                    },
+                    "note": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "reason": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "index",
+                    "operation",
+                    "note",
+                    "reason"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "window_id",
+              "requested_by",
+              "created_at",
+              "status",
+              "items"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "servers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "max_seconds": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "ai_max_seconds": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "last_duration_seconds": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ai_live": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "window",
+        "recent",
+        "recent_batches",
+        "servers",
+        "max_seconds",
+        "ai_max_seconds",
+        "ai_live"
+      ],
+      "additionalProperties": false
+    },
+    "AutoApproveRevokeResult": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "type": "boolean",
+          "const": true
+        },
+        "calls": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "ok",
+        "calls"
+      ],
+      "additionalProperties": false
+    },
+    "PinRule": {
+      "type": "object",
+      "properties": {
+        "pattern": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "exact",
+            "glob"
+          ]
+        },
+        "matches": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "pattern",
+        "kind",
+        "matches"
+      ],
+      "additionalProperties": false
+    },
+    "PinsServer": {
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string"
+        },
+        "strong": {
+          "type": "boolean"
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PinRule"
+          }
+        },
+        "tool_count": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pinned_count": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "slug",
+        "strong",
+        "rules",
+        "tool_count",
+        "pinned_count"
+      ],
+      "additionalProperties": false
+    },
+    "PinsList": {
+      "type": "object",
+      "properties": {
+        "servers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PinsServer"
+          }
+        }
+      },
+      "required": [
+        "servers"
+      ],
+      "additionalProperties": false
+    },
+    "PinTool": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "description": {
+          "type": "string"
+        },
+        "read_only": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "held": {
+          "type": "string",
+          "enum": [
+            "always",
+            "sometimes",
+            "never"
+          ]
+        },
+        "pinned": {
+          "type": "boolean"
+        },
+        "pinned_by": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "pattern": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "exact",
+                  "glob"
+                ]
+              }
+            },
+            "required": [
+              "pattern",
+              "kind"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "name",
+        "title",
+        "description",
+        "read_only",
+        "held",
+        "pinned",
+        "pinned_by"
+      ],
+      "additionalProperties": false
+    },
+    "PinsServerDetail": {
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string"
+        },
+        "strong": {
+          "type": "boolean"
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PinRule"
+          }
+        },
+        "tool_count": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pinned_count": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tools_status": {
+          "type": "string",
+          "enum": [
+            "ok",
+            "unavailable",
+            "query_first"
+          ]
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PinTool"
+          }
+        }
+      },
+      "required": [
+        "slug",
+        "strong",
+        "rules",
+        "tool_count",
+        "pinned_count",
+        "tools_status",
+        "tools"
+      ],
+      "additionalProperties": false
+    },
+    "PinSet": {
+      "type": "object",
+      "properties": {
+        "server": {
+          "type": "string"
+        },
+        "tool": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[A-Za-z0-9_.:\\-/]+$"
+        },
+        "pinned": {
+          "type": "boolean"
+        },
+        "remove_patterns": {
+          "maxItems": 20,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "assertion": {}
+      },
+      "required": [
+        "server",
+        "tool",
+        "pinned"
+      ],
+      "additionalProperties": false
+    },
+    "PinSetResult": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "type": "boolean",
+          "const": true
+        },
+        "server": {
+          "type": "string"
+        },
+        "tool": {
+          "type": "string"
+        },
+        "pinned": {
+          "type": "boolean"
+        },
+        "added": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "removed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PinRule"
+          }
+        }
+      },
+      "required": [
+        "ok",
+        "server",
+        "tool",
+        "pinned",
+        "added",
+        "removed",
+        "rules"
+      ],
+      "additionalProperties": false
+    },
+    "PinCoveredByGlob": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string",
+          "const": "covered_by_glob"
+        },
+        "message": {
+          "type": "string"
+        },
+        "patterns": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "pattern": {
+                "type": "string"
+              },
+              "matches": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "pattern",
+              "matches"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "error",
+        "patterns"
+      ],
+      "additionalProperties": false
+    },
+    "Error": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "outcome": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "error"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

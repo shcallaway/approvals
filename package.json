@@ -1,0 +1,36 @@
+{
+  "name": "approvals",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "start": "bun server/serve.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.server.json",
+    "lint": "biome check .",
+    "format": "biome format --write .",
+    "gen:types": "bun scripts/gen-types.ts",
+    "check:types": "bun scripts/gen-types.ts --check",
+    "build": "tsc --noEmit -p tsconfig.json && vite build && bun scripts/build-output.ts"
+  },
+  "dependencies": {
+    "@shcallaway/gui": "https://github.com/shcallaway/gui/releases/download/v2.0.1/shcallaway-gui-2.0.1.tgz",
+    "@simplewebauthn/browser": "^13.2.2",
+    "@tanstack/react-query": "^5.101.4",
+    "jose": "^6",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "react-router-dom": "^7.18.2"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.5.14",
+    "@tailwindcss/vite": "^4.0.0",
+    "@types/bun": "^1.4.4",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.4",
+    "@vitejs/plugin-react": "^6.0.5",
+    "json-schema-to-typescript": "^15.0.4",
+    "tailwindcss": "^4.0.0",
+    "typescript": "^5.9.0",
+    "vite": "^8.2.4"
+  }
+}

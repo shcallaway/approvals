@@ -1,0 +1,8 @@
+node_modules
+dist
+.vercel
+*.log
+.env*
+railway-bundle
+.railway-bundle/
+!.env.example

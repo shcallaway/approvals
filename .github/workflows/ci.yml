@@ -1,0 +1,107 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: oven-sh/setup-bun@735343b667d3e6f658f44d0eca948eb6282f2b76 # v2.0.2
+        with:
+          bun-version: 1.4.4
+      - name: Install
+        run: bun install --frozen-lockfile
+      - name: Lint
+        run: bun run lint
+      - name: Typecheck
+        run: bun run typecheck
+      # Design-system check (--ratchet: fails when a count grows above the baseline).
+      - name: gui-check
+        run: bunx gui-check --ratchet
+      - name: Contract types match the offline schema snapshot
+        run: bun run check:types
+      - name: Audit
+        # GHSA-fc5q-39xc-vjpf: picomatch ReDoS via build tooling only (never shipped or run on request input);
+        # no patched picomatch exists yet. Drop the --ignore once picomatch > 4.0.7 is released.
+        run: bun audit --audit-level=high --ignore GHSA-fc5q-39xc-vjpf
+      - name: Build
+        run: bun run build
+      # Tailnet node `approvals`: the same build as a self-contained Railway
+      # bundle (server.js with the BFF bundled in, dist/, Dockerfile). Proves the
+      # image builds on every run; main pushes publish it to the
+      # `railway-bundle` branch below.
+      - name: Railway bundle
+        run: bun scripts/build-railway-bundle.ts
+      - name: Bundle image builds
+        run: docker build -t approvals-bundle-ci railway-bundle
+      - name: Upload Railway bundle
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.PUBLISH_RAILWAY_BUNDLE == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: railway-bundle
+          path: railway-bundle
+          if-no-files-found: error
+          retention-days: 1
+      - name: Upload Vercel output
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.VERCEL_ORG_ID != '' && vars.VERCEL_PROJECT_ID != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vercel-output
+          path: .vercel/output
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+
+  deploy-vercel:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.VERCEL_ORG_ID != '' && vars.VERCEL_PROJECT_ID != ''
+    needs: ci
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        if: env.VERCEL_TOKEN != ''
+      - name: Download Vercel output
+        if: env.VERCEL_TOKEN != ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: vercel-output
+          path: .vercel/output
+      - name: Deploy prebuilt output
+        if: env.VERCEL_TOKEN != ''
+        run: npx --yes vercel@62.2.0 deploy --prebuilt --prod --yes --token "$VERCEL_TOKEN"
+      - name: Report missing deploy secret
+        if: env.VERCEL_TOKEN == ''
+        run: echo '::notice::VERCEL_TOKEN is not configured; skipping deploy.'
+
+  publish-railway-bundle:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.PUBLISH_RAILWAY_BUNDLE == 'true'
+    needs: ci
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          path: source
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: railway-bundle
+          path: bundle
+      - name: Publish deployment commit
+        working-directory: source
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+        run: bash scripts/publish-railway-bundle.sh ../bundle "$SOURCE_SHA"
