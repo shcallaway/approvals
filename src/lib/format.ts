@@ -1,4 +1,4 @@
-import type { ApprovalBatch, ApprovalRequest } from "../gen/api";
+import type { ApprovalBatch, ApprovalRequest } from "approvals-protocol";
 
 const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
 const UNITS: Array<[Intl.RelativeTimeFormatUnit, number]> = [

@@ -1,10 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import type {
-  ApprovalList,
-  AutoApproveState,
-  AutoApproveWindow,
-} from "../gen/api";
+import type { ApprovalList } from "approvals-protocol";
+import type { AutoApproveState, AutoApproveWindow } from "../gen/api";
 import { api } from "./api";
 import { splitOperation } from "./format";
 

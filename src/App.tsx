@@ -17,7 +17,7 @@ import {
   Routes,
   useLocation,
 } from "react-router-dom";
-import type { ApprovalList } from "./gen/api";
+import type { ApprovalList } from "approvals-protocol";
 import {
   api,
   setUnauthenticatedHandler,
