@@ -1,6 +1,6 @@
 # Approvals API v1
 
-This is the HTTP interface an approval backend implements for the app. All paths below are relative to `/approvals/api/v1`. [JSON Schema](approvals-api-v1.schema.json) defines payloads and [generated types](../src/gen/api.ts) are the client view. The app does not define how requests are created, evaluated or executed internally.
+This is the HTTP interface an approval backend implements for the app. All paths below are relative to `/approvals/api/v1`. The [Approvals Protocol](https://github.com/shcallaway/approvals-protocol) is the source for the core request, batch and decision contract and its TypeScript types. [The extension schema](approvals-api-v1.schema.json) and [its generated types](../src/gen/api.ts) cover the remaining app features. The app does not define how requests are created, evaluated or executed internally.
 
 ## Authentication and transport
 
@@ -56,4 +56,4 @@ Push subscription endpoints and keys belong to the signed-in subject. A push mes
 
 ## Refresh the contract
 
-`bun run check:types` regenerates types from the committed snapshot without using the network. To refresh intentionally, run `APPROVALS_SCHEMA_URL=<backend-schema-url> bun run gen:types` and review both generated files. Use `APPROVALS_SCHEMA_URL=<backend-schema-url> bun run check:types` to compare types against a remote schema without writing files. Review the refreshed payload definitions for hostnames or private examples before committing.
+`bun run check:types` checks extension types against the committed snapshot without using the network. To refresh intentionally, run `APPROVALS_SCHEMA_URL=<backend-schema-url> bun run gen:types` and review both generated files. Use `APPROVALS_SCHEMA_URL=<backend-schema-url> bun run check:types` to compare extension types against a remote schema without writing files. Review the refreshed payload definitions for hostnames or private examples before committing.

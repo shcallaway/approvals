@@ -1,11 +1,11 @@
-# Approvals
+# Approvals App
 
 Approvals is a web inbox for human review of actions requested by agents. Review individual requests or batches, approve a selection with one passkey prompt, and manage policies, always-ask pins, temporary auto-approve modes and push notifications.
 
 ![Approvals inbox with example requests](docs/screenshots/inbox.png)
 ![Approvals sign-in on mobile](docs/screenshots/sign-in.png)
 
-This repository is the React app and its same-origin backend-for-frontend (BFF). It is **not** an approval engine. It has no database and cannot execute or store agent actions. Bring a backend implementing the [Approvals API v1 contract](docs/api.md) and an OpenID Connect provider that can issue access tokens accepted by that backend.
+This repository is the React app and its same-origin backend-for-frontend (BFF). It is **not** an approval engine. It has no database and cannot execute or store agent actions. Bring a backend implementing the [Approvals Protocol](https://github.com/shcallaway/approvals-protocol) and the [app API extensions](docs/api.md) and an OpenID Connect provider that can issue access tokens accepted by that backend.
 
 ## Setup
 
@@ -36,7 +36,7 @@ Open `http://localhost:8080` (use the literal `localhost` for secure-cookie/secu
 | `SESSION_COOKIE_KEY` | Required 32-byte AES key encoded as 64 hex digits. Keep it stable across deploys; changing it signs users out. |
 | `PORT`, `LISTEN_HOST`, `DIST_DIR` | Bun server only. Defaults: `8080`, all interfaces, and the app build directory. Set `LISTEN_HOST=127.0.0.1` to bind just to loopback. |
 | `TS_TAILNET_SUFFIX` | Optional private-network shorthand (`<network>.ts.net`): derives `https://approvals.<suffix>` and `https://gateway-api.<suffix>` when the explicit origins are unset. Register that app origin, RP ID and callback separately. |
-| `APPROVALS_SCHEMA_URL` | Optional input for explicit contract refresh or a remote type check; normal CI reads the committed snapshot offline. |
+| `APPROVALS_SCHEMA_URL` | Optional input for explicit contract refresh or a remote type check; normal CI reads the committed extension snapshot offline. |
 
 Secrets stay on the server, not in `VITE_*` variables. Set `APP_ORIGIN` to the externally visible origin even behind a proxy. Push needs a VAPID-enabled backend and a supporting browser; on iOS install the app to the Home Screen before enabling notifications. The service worker handles Web Push but does not cache the app for offline use.
 

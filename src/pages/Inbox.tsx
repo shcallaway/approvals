@@ -26,12 +26,7 @@ import { usePending } from "../App";
 import { AutoApproveActive, ModeIndicator } from "../components/AutoApprove";
 import { DecisionBar } from "../components/DecisionBar";
 import { PasskeyNotice, usePasskeyGate } from "../components/PasskeyNotice";
-import type {
-  ApprovalBatch,
-  ApprovalList,
-  ApprovalRequest,
-  BulkDecisionResult,
-} from "../gen/api";
+import type { ApprovalBatch, ApprovalList, ApprovalRequest, BulkDecisionResult } from "approvals-protocol";
 import { api, errorMessage } from "../lib/api";
 import { useLiveMode, useRecentRequests } from "../lib/autoApprove";
 import { plural, relative, splitOperation, statusBadge } from "../lib/format";

@@ -1,5 +1,5 @@
 {
-  "name": "approvals",
+  "name": "approvals-app",
   "private": true,
   "type": "module",
   "scripts": {
@@ -13,6 +13,7 @@
     "build": "tsc --noEmit -p tsconfig.json && vite build && bun scripts/build-output.ts"
   },
   "dependencies": {
+    "approvals-protocol": "https://github.com/shcallaway/approvals-protocol/releases/download/v0.1.0/approvals-protocol-0.1.0.tgz",
     "@shcallaway/gui": "https://github.com/shcallaway/gui/releases/download/v2.0.1/shcallaway-gui-2.0.1.tgz",
     "@simplewebauthn/browser": "^13.2.2",
     "@tanstack/react-query": "^5.101.4",
