@@ -29,7 +29,9 @@ const core = await Bun.file(
   Bun.resolveSync("approvals-protocol/schema.json", import.meta.dir),
 ).json();
 const extensions = Object.fromEntries(
-  Object.entries(schema.$defs).filter(([key]) => !Object.hasOwn(core.$defs, key)),
+  Object.entries(schema.$defs).filter(
+    ([key]) => !Object.hasOwn(core.$defs, key),
+  ),
 );
 const text = JSON.stringify(extensions).replaceAll(
   '"#/$defs/',

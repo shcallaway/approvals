@@ -24,7 +24,11 @@ import { ArgsPreview } from "../components/ArgsPreview";
 import { DecisionBar } from "../components/DecisionBar";
 import { PasskeyNotice, usePasskeyGate } from "../components/PasskeyNotice";
 import { Properties } from "../components/Properties";
-import type { ApprovalBatch, ApprovalBatchItem, DecisionResult } from "approvals-protocol";
+import type {
+  ApprovalBatch,
+  ApprovalBatchItem,
+  DecisionResult,
+} from "approvals-protocol";
 import { ApiError, api, errorMessage } from "../lib/api";
 import { absolute, plural, relative, statusBadge } from "../lib/format";
 import { assertFor } from "../lib/passkey";
