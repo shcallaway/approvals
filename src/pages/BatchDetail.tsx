@@ -28,7 +28,7 @@ import type {
   ApprovalBatch,
   ApprovalBatchItem,
   DecisionResult,
-} from "approvals-protocol";
+} from "@shcallaway/approvals-protocol";
 import { ApiError, api, errorMessage } from "../lib/api";
 import { absolute, plural, relative, statusBadge } from "../lib/format";
 import { assertFor } from "../lib/passkey";

@@ -17,7 +17,10 @@ import { ArgsPreview } from "../components/ArgsPreview";
 import { DecisionBar } from "../components/DecisionBar";
 import { PasskeyNotice, usePasskeyGate } from "../components/PasskeyNotice";
 import { Properties } from "../components/Properties";
-import type { ApprovalRequest, DecisionResult } from "approvals-protocol";
+import type {
+  ApprovalRequest,
+  DecisionResult,
+} from "@shcallaway/approvals-protocol";
 import { ApiError, api, errorMessage } from "../lib/api";
 import { absolute, relative, splitOperation, statusBadge } from "../lib/format";
 import { assertFor } from "../lib/passkey";

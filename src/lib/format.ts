@@ -1,4 +1,7 @@
-import type { ApprovalBatch, ApprovalRequest } from "approvals-protocol";
+import type {
+  ApprovalBatch,
+  ApprovalRequest,
+} from "@shcallaway/approvals-protocol";
 
 const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
 const UNITS: Array<[Intl.RelativeTimeFormatUnit, number]> = [
