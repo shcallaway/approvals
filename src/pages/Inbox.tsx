@@ -31,7 +31,7 @@ import type {
   ApprovalList,
   ApprovalRequest,
   BulkDecisionResult,
-} from "approvals-protocol";
+} from "@shcallaway/approvals-protocol";
 import { api, errorMessage } from "../lib/api";
 import { useLiveMode, useRecentRequests } from "../lib/autoApprove";
 import { plural, relative, splitOperation, statusBadge } from "../lib/format";

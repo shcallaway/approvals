@@ -17,7 +17,7 @@ import {
   Routes,
   useLocation,
 } from "react-router-dom";
-import type { ApprovalList } from "approvals-protocol";
+import type { ApprovalList } from "@shcallaway/approvals-protocol";
 import {
   api,
   setUnauthenticatedHandler,
