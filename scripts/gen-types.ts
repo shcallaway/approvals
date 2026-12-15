@@ -26,7 +26,10 @@ if (
 // json-schema-to-typescript resolves `definitions`; the contract uses $defs.
 // Keep backend-specific extensions here; core shapes live in the protocol package.
 const core = await Bun.file(
-  Bun.resolveSync("@shcallaway/approvals-protocol/schema.json", import.meta.dir),
+  Bun.resolveSync(
+    "@shcallaway/approvals-protocol/schema.json",
+    import.meta.dir,
+  ),
 ).json();
 const extensions = Object.fromEntries(
   Object.entries(schema.$defs).filter(
