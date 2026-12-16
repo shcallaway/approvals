@@ -12,14 +12,12 @@ import {
   DisclosureTrigger,
   FieldError,
   LoadingState,
-  PageHeader,
   PageSection,
-  PageTitle,
   SectionHeader,
 } from "@shcallaway/gui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import { ArgsPreview } from "../components/ArgsPreview";
 import { DecisionBar } from "../components/DecisionBar";
 import { PasskeyNotice, usePasskeyGate } from "../components/PasskeyNotice";
@@ -217,16 +215,16 @@ export function BatchDetail() {
   const [statusText, statusLook] = statusBadge(batch.status);
 
   return (
-    <AppPage>
-      <PageHeader
-        actions={
-          <Badge {...statusLook} className="shrink-0">
-            {statusText}
-          </Badge>
-        }
-      >
-        <PageTitle>{batch.title}</PageTitle>
-      </PageHeader>
+    <AppPage
+      breadcrumbs={[{ label: "Approvals", href: "/" }, { label: "Batch" }]}
+      linkAs={Link}
+      title={batch.title}
+      actions={
+        <Badge {...statusLook} className="shrink-0">
+          {statusText}
+        </Badge>
+      }
+    >
       <PageSection>
         <Properties
           rows={[
@@ -270,21 +268,23 @@ export function BatchDetail() {
             />
           ))}
         </DataList>
+        {/* Same section as the list (as on Inbox), so the bar's sticky
+            bottom has the whole list as its scroll range. */}
+        {pending && canWeb && (
+          <>
+            {gate.blocked && <PasskeyNotice />}
+            <FieldError>{error}</FieldError>
+            <DecisionBar
+              approveLabel={`Approve ${picked.size}${needsPasskey ? " with passkey" : ""}`}
+              denyLabel="Deny all"
+              disabled={picked.size === 0 || gate.blocked}
+              busy={busy}
+              onApprove={() => void decide("approved")}
+              onDeny={() => void decide("denied")}
+            />
+          </>
+        )}
       </PageSection>
-      {pending && canWeb && (
-        <PageSection>
-          {gate.blocked && <PasskeyNotice />}
-          <FieldError>{error}</FieldError>
-          <DecisionBar
-            approveLabel={`Approve ${picked.size}${needsPasskey ? " with passkey" : ""}`}
-            denyLabel="Deny all"
-            disabled={picked.size === 0 || gate.blocked}
-            busy={busy}
-            onApprove={() => void decide("approved")}
-            onDeny={() => void decide("denied")}
-          />
-        </PageSection>
-      )}
       {pending && !canWeb && (
         <Alert variant="warning" announce={false}>
           <AlertDescription>

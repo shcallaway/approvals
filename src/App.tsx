@@ -98,10 +98,11 @@ function Shell() {
       nav={nav}
       linkAs={NavLink}
       isActive={(item) =>
-        matchPath(
-          { path: item.to ?? "/", end: item.end ?? false },
-          pathname,
-        ) !== null
+        // Child pages keep their section's tab: a request, batch or the
+        // Approval mode screen belong to Approvals.
+        item.to === "/"
+          ? pathname === "/" || /^\/(r|b|auto-approve)(\/|$)/.test(pathname)
+          : matchPath({ path: item.to ?? "/", end: false }, pathname) !== null
       }
       mobileNavTitle="Approvals"
       account={
