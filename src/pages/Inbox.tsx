@@ -241,14 +241,6 @@ export function Inbox() {
       }
     >
       <PageSection>
-        <ModeNotice />
-        {activeWindow && autoApprove.data && (
-          <AutoApproveActive
-            window={activeWindow}
-            recent={autoApprove.data.recent}
-            recentBatches={autoApprove.data.recent_batches}
-          />
-        )}
         {items.length === 0 ? (
           <EmptyState>
             {view === "pending" ? "Nothing waiting for you." : "No history."}
@@ -308,6 +300,15 @@ export function Inbox() {
         )}
         {(view !== "pending" || selected.length === 0) && (
           <FieldError>{error}</FieldError>
+        )}
+        <ModeNotice />
+        {activeWindow && autoApprove.data && (
+          <AutoApproveActive
+            window={activeWindow}
+            recent={autoApprove.data.recent}
+            recentBatches={autoApprove.data.recent_batches}
+            preview={view === "pending"}
+          />
         )}
       </PageSection>
     </AppPage>
