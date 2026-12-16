@@ -97,6 +97,7 @@ function Shell() {
         </AppHeaderBrand>
       }
       nav={nav}
+      currentPath={pathname}
       linkAs={NavLink}
       isActive={(item) =>
         // Child pages keep their section's tab: a request or batch
