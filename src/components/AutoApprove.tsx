@@ -124,28 +124,52 @@ export function LiveWindowStatus({ window }: { window: AutoApproveWindow }) {
   );
 }
 
-/** Persistent while a window runs: scope, countdown, one-tap turn off, and what it ran. */
+const AUTO_RAN_PREVIEW_LIMIT = 3;
+
+/** Compact active-window controls and an optional preview of its newest rows. */
 export function AutoApproveActive({
   window,
   recent,
   recentBatches,
+  preview,
 }: {
   window: AutoApproveWindow;
   recent: AutoApproveState["recent"];
   recentBatches: AutoApproveState["recent_batches"];
+  preview: boolean;
 }) {
   const { turnOff, busy, error } = useTurnOff(window.id);
-  const ranCalls = recent.filter((c) => c.window_id === window.id);
-  const ranBatches = recentBatches.filter((b) => b.window_id === window.id);
-  const ranCount = ranCalls.length + ranBatches.length;
+  const now = useNow(window.expires_at !== null);
+  const left =
+    window.expires_at === null
+      ? null
+      : Math.ceil((Date.parse(window.expires_at) - now) / 1000);
+  const ran = preview
+    ? [
+        ...recentBatches
+          .filter((b) => b.window_id === window.id)
+          .map((row) => ({ kind: "batch" as const, row })),
+        ...recent
+          .filter((c) => c.window_id === window.id)
+          .map((row) => ({ kind: "call" as const, row })),
+      ].sort((a, b) => b.row.created_at.localeCompare(a.row.created_at))
+    : [];
 
   return (
-    <div className="grid gap-3 pb-3">
+    <div className="grid gap-3">
       <Alert
         variant={window.kind === "ai" ? "info" : "warning"}
         announce={false}
       >
-        <LiveWindowStatus window={window} />
+        <AlertTitle>
+          {MODE_TITLES[window.kind]} is on
+          {left !== null && (
+            <>
+              {" "}
+              · <span className="tabular-nums">{countdown(left)}</span> left
+            </>
+          )}
+        </AlertTitle>
         <AlertActions>
           <Button
             variant="outline"
@@ -159,46 +183,47 @@ export function AutoApproveActive({
         </AlertActions>
       </Alert>
       {error && <FieldError>{error}</FieldError>}
-      {ranCount > 0 && (
+      {ran.length > 0 && (
         <>
-          <SectionHeader title={`Ran on their own · ${ranCount}`} />
+          <SectionHeader
+            title={`Ran on their own · ${ran.length}`}
+            actions={
+              <TextLink asChild muted>
+                <Link to="?view=recent">See all</Link>
+              </TextLink>
+            }
+          />
           <DataList>
-            {ranBatches.map((b) => (
-              <DataListItem key={b.id}>
+            {ran.slice(0, AUTO_RAN_PREVIEW_LIMIT).map(({ kind, row }) => (
+              <DataListItem key={`${kind}:${row.id}`}>
                 <ListRow className="py-2.5">
                   <ListRowContent>
                     <ListRowTitle>
-                      <Link
-                        to={`/b/${b.id}`}
-                        className="min-w-0 truncate font-medium"
-                      >
-                        {b.title}
-                      </Link>
+                      {kind === "batch" ? (
+                        <Link
+                          to={`/b/${row.id}`}
+                          className="min-w-0 truncate font-medium"
+                        >
+                          {row.title}
+                        </Link>
+                      ) : (
+                        <span className="min-w-0 truncate font-medium">
+                          {splitOperation(row.operation)[1]}
+                        </span>
+                      )}
                     </ListRowTitle>
-                    <ListRowDescription>
-                      {plural(b.items.length, "item")}, each reviewed
-                    </ListRowDescription>
+                    {kind === "batch" ? (
+                      <ListRowDescription>
+                        {plural(row.items.length, "item")}, each reviewed
+                      </ListRowDescription>
+                    ) : row.judge_reason ? (
+                      <ListRowDescription>
+                        {row.judge_reason}
+                      </ListRowDescription>
+                    ) : null}
                     <ListRowMeta>
-                      {b.requested_by} · {relative(b.created_at)}
-                    </ListRowMeta>
-                  </ListRowContent>
-                </ListRow>
-              </DataListItem>
-            ))}
-            {ranCalls.map((c) => (
-              <DataListItem key={c.id}>
-                <ListRow className="py-2.5">
-                  <ListRowContent>
-                    <ListRowTitle>
-                      <span className="min-w-0 truncate font-medium">
-                        {splitOperation(c.operation)[1]}
-                      </span>
-                    </ListRowTitle>
-                    {c.judge_reason && (
-                      <ListRowDescription>{c.judge_reason}</ListRowDescription>
-                    )}
-                    <ListRowMeta>
-                      {c.slug} · {c.requested_by} · {relative(c.created_at)}
+                      {kind === "call" && `${row.slug} · `}
+                      {row.requested_by} · {relative(row.created_at)}
                     </ListRowMeta>
                   </ListRowContent>
                 </ListRow>
