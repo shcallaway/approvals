@@ -16,8 +16,6 @@ import {
   ListRowContent,
   ListRowMeta,
   ListRowTitle,
-  LoadingState,
-  PageHeader,
   PageSection,
 } from "@shcallaway/gui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -81,20 +79,21 @@ export function Passkeys() {
     }
   }
 
-  if (q.isPending) return <LoadingState />;
-  if (q.isError)
+  if (q.isPending || q.isError)
     return (
-      <AppPage>
-        <FieldError>{errorMessage(q.error)}</FieldError>
-      </AppPage>
+      <AppPage
+        title="Passkeys"
+        status={q.isPending ? "loading" : "error"}
+        error={q.isError ? "Passkeys couldn’t be loaded." : undefined}
+        onRetry={() => void q.refetch()}
+      />
     );
   const data = q.data;
   const unusable =
     data.passkeys.length > 0 && !data.passkeys.some((p) => usableHere(p.rp_id));
 
   return (
-    <AppPage>
-      <PageHeader title="Passkeys" />
+    <AppPage title="Passkeys">
       <PageSection>
         <p className="text-sm text-muted-foreground">{MODE[data.mode]}</p>
         {unusable && (

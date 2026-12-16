@@ -5,14 +5,11 @@ import {
   Badge,
   Code,
   FieldError,
-  LoadingState,
-  PageHeader,
   PageSection,
-  PageTitle,
 } from "@shcallaway/gui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { Navigate, useParams } from "react-router-dom";
+import { Link, Navigate, useParams } from "react-router-dom";
 import { ArgsPreview } from "../components/ArgsPreview";
 import { DecisionBar } from "../components/DecisionBar";
 import { PasskeyNotice, usePasskeyGate } from "../components/PasskeyNotice";
@@ -42,17 +39,24 @@ export function RequestDetail() {
 
   const gate = usePasskeyGate(q.data?.passkey_required === true);
 
-  if (q.isPending) return <LoadingState />;
-  if (q.isError)
+  const breadcrumbs = [{ label: "Approvals", href: "/" }, { label: "Request" }];
+  if (q.isPending || q.isError) {
+    const missing = q.error instanceof ApiError && q.error.status === 404;
     return (
-      <AppPage>
-        <FieldError>
-          {q.error instanceof ApiError && q.error.status === 404
+      <AppPage
+        title="Request"
+        breadcrumbs={breadcrumbs}
+        linkAs={Link}
+        status={q.isPending ? "loading" : "error"}
+        error={
+          missing
             ? "This request doesn't exist."
-            : errorMessage(q.error)}
-        </FieldError>
-      </AppPage>
+            : "The request couldn’t be loaded."
+        }
+        onRetry={missing ? undefined : () => void q.refetch()}
+      />
     );
+  }
   const r = q.data;
   if (r.batch_id) return <Navigate to={`/b/${r.batch_id}`} replace />;
   const [server, op] = splitOperation(r.operation);
@@ -86,16 +90,16 @@ export function RequestDetail() {
   const [statusText, statusLook] = statusBadge(r.status);
 
   return (
-    <AppPage>
-      <PageHeader
-        actions={
-          <Badge {...statusLook} className="shrink-0">
-            {statusText}
-          </Badge>
-        }
-      >
-        <PageTitle className="break-all">{op}</PageTitle>
-      </PageHeader>
+    <AppPage
+      breadcrumbs={breadcrumbs}
+      linkAs={Link}
+      title={<span className="break-all">{op}</span>}
+      actions={
+        <Badge {...statusLook} className="shrink-0">
+          {statusText}
+        </Badge>
+      }
+    >
       <PageSection>
         <Properties
           rows={[
@@ -114,15 +118,12 @@ export function RequestDetail() {
               `${absolute(r.decided_at)}${r.decision_via ? ` via ${r.decision_via}` : ""}`,
             ],
             r.read_only !== null && ["Read only", r.read_only ? "Yes" : "No"],
-            [
-              "Args hash",
-              <Code key="hash" className="text-xs break-all">
-                {r.args_hash}
-              </Code>,
-            ],
           ]}
         />
         <ArgsPreview value={r.args_preview} />
+        <p className="text-xs text-muted-foreground">
+          Args hash <Code className="break-all">{r.args_hash}</Code>
+        </p>
       </PageSection>
       {pending && canWeb && (
         <PageSection>

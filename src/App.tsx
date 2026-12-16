@@ -37,6 +37,7 @@ import { SignIn } from "./pages/SignIn";
 
 const NAV = [
   { to: "/", label: "Approvals", end: true },
+  { to: "/auto-approve", label: "Approval mode" },
   { to: "/always-ask", label: "Always ask me" },
   { to: "/passkeys", label: "Passkeys" },
   { to: "/policies", label: "Policies" },
@@ -98,10 +99,10 @@ function Shell() {
       nav={nav}
       linkAs={NavLink}
       isActive={(item) =>
-        // Child pages keep their section's tab: a request, batch or the
-        // Approval mode screen belong to Approvals.
+        // Child pages keep their section's tab: a request or batch
+        // belongs to Approvals.
         item.to === "/"
-          ? pathname === "/" || /^\/(r|b|auto-approve)(\/|$)/.test(pathname)
+          ? pathname === "/" || /^\/(r|b)(\/|$)/.test(pathname)
           : matchPath({ path: item.to ?? "/", end: false }, pathname) !== null
       }
       mobileNavTitle="Approvals"
