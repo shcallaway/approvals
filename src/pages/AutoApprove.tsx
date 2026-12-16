@@ -52,11 +52,6 @@ export function AutoApprove() {
   const { query } = live;
   return (
     <AppPage
-      breadcrumbs={[
-        { label: "Approvals", href: "/" },
-        { label: "Approval mode" },
-      ]}
-      linkAs={Link}
       title="Approval mode"
       status={query.isPending ? "loading" : query.isError ? "error" : "ready"}
       error={query.isError ? "Approval mode couldn’t be loaded." : undefined}
