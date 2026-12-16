@@ -236,7 +236,7 @@ export function AlwaysAskServer() {
       description={strong ? "Every tool asks, with your passkey." : undefined}
       meta={
         detail && !strong && detail.tools_status === "ok"
-          ? `${plural(effectivePins.length, "tool")} always ask you`
+          ? `${plural(effectivePins.length, "effective pin")}`
           : undefined
       }
       breadcrumbs={[CRUMB, { label: slug }]}
