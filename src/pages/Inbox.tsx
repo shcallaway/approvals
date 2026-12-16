@@ -12,8 +12,6 @@ import {
   ListRowContent,
   ListRowMeta,
   ListRowTitle,
-  LoadingState,
-  PageHeader,
   PageSection,
   Tabs,
   TabsList,
@@ -103,7 +101,7 @@ function Row({
         to={isBatch ? `/b/${item.id}` : `/r/${item.id}`}
         className="block min-w-0 flex-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <ListRow className="py-2.5">
+        <ListRow active={selectable && checked === true} className="py-2.5">
           <ListRowContent>
             <ListRowTitle>
               <span className="min-w-0 truncate font-medium">{title}</span>
@@ -220,17 +218,13 @@ export function Inbox() {
   }
 
   return (
-    <AppPage>
-      <PageHeader title="Approvals" actions={<ModeIndicator />} />
-      <PageSection>
-        <ModeNotice />
-        {activeWindow && autoApprove.data && (
-          <AutoApproveActive
-            window={activeWindow}
-            recent={autoApprove.data.recent}
-            recentBatches={autoApprove.data.recent_batches}
-          />
-        )}
+    <AppPage
+      title="Approvals"
+      actions={<ModeIndicator />}
+      status={q.isPending ? "loading" : q.isError ? "error" : "ready"}
+      error={q.isError ? "Approvals couldn’t be loaded." : undefined}
+      onRetry={() => void q.refetch()}
+      tabs={
         <Tabs
           value={view}
           onValueChange={(v) =>
@@ -244,11 +238,18 @@ export function Inbox() {
             <TabsTrigger value="recent">Recent</TabsTrigger>
           </TabsList>
         </Tabs>
-        {q.isPending ? (
-          <LoadingState />
-        ) : q.isError ? (
-          <FieldError>{errorMessage(q.error)}</FieldError>
-        ) : items.length === 0 ? (
+      }
+    >
+      <PageSection>
+        <ModeNotice />
+        {activeWindow && autoApprove.data && (
+          <AutoApproveActive
+            window={activeWindow}
+            recent={autoApprove.data.recent}
+            recentBatches={autoApprove.data.recent_batches}
+          />
+        )}
+        {items.length === 0 ? (
           <EmptyState>
             {view === "pending" ? "Nothing waiting for you." : "No history."}
           </EmptyState>

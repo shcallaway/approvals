@@ -13,8 +13,6 @@ import {
   ListRowContent,
   ListRowMeta,
   ListRowTitle,
-  LoadingState,
-  PageHeader,
   SettingsSection,
 } from "@shcallaway/gui";
 import { useQuery } from "@tanstack/react-query";
@@ -58,137 +56,130 @@ export function Notifications() {
   const current = browser?.state === "on" ? browser.fingerprint : null;
 
   return (
-    <AppPage>
-      <PageHeader title="Notifications" />
-      {settings.isPending ? (
-        <LoadingState />
-      ) : settings.isError ? (
-        <SettingsSection title="This browser">
-          <FieldError>Couldn’t load notification settings.</FieldError>
-          <Button size="sm" onClick={() => void settings.refetch()}>
-            Try again
-          </Button>
-        </SettingsSection>
-      ) : (
-        browser &&
-        devices && (
-          <>
-            <SettingsSection title="This browser">
-              {browser.state === "on" || browser.state === "off" ? (
-                <DataList>
-                  <DataListItem>
+    <AppPage
+      title="Notifications"
+      status={
+        settings.isPending ? "loading" : settings.isError ? "error" : "ready"
+      }
+      error={
+        settings.isError
+          ? "Notification settings couldn’t be loaded."
+          : undefined
+      }
+      onRetry={() => void settings.refetch()}
+    >
+      {browser && devices && (
+        <>
+          <SettingsSection title="This browser">
+            {browser.state === "on" || browser.state === "off" ? (
+              <DataList>
+                <DataListItem>
+                  <ListRow>
+                    <ListRowContent>
+                      <ListRowTitle>
+                        <Badge
+                          size="sm"
+                          tone={browser.state === "on" ? "success" : "neutral"}
+                        >
+                          {browser.state === "on" ? "On" : "Off"}
+                        </Badge>
+                      </ListRowTitle>
+                    </ListRowContent>
+                    <ListRowActions>
+                      {browser.state === "on" ? (
+                        <>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            loading={busy === "test"}
+                            disabled={busy !== null}
+                            onClick={() =>
+                              void run("test", async () => {
+                                const result = await sendTestPush(browser.sub);
+                                if (result.removed)
+                                  throw new Error(
+                                    "This subscription expired. Turn notifications on again.",
+                                  );
+                                if (!result.sent)
+                                  throw new Error(
+                                    "The test couldn’t be delivered.",
+                                  );
+                                setNote("Test sent.");
+                              })
+                            }
+                          >
+                            Send test
+                          </Button>
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            loading={busy === "disable"}
+                            disabled={busy !== null}
+                            onClick={() =>
+                              void run("disable", () =>
+                                disablePush(browser.sub),
+                              )
+                            }
+                          >
+                            Turn off
+                          </Button>
+                        </>
+                      ) : (
+                        <Button
+                          size="sm"
+                          loading={busy === "enable"}
+                          disabled={busy !== null}
+                          onClick={() =>
+                            void run("enable", () => enablePush(browser))
+                          }
+                        >
+                          Turn on notifications
+                        </Button>
+                      )}
+                    </ListRowActions>
+                  </ListRow>
+                </DataListItem>
+              </DataList>
+            ) : (
+              <Guidance state={browser.state} />
+            )}
+            {note && (
+              <p role="status" className="text-sm text-text-muted">
+                {note}
+              </p>
+            )}
+            <FieldError>{error}</FieldError>
+          </SettingsSection>
+          <SettingsSection title="Devices">
+            {devices.length === 0 ? (
+              <EmptyState>No devices are registered.</EmptyState>
+            ) : (
+              <DataList>
+                {devices.map((device) => (
+                  <DataListItem key={device.fingerprint}>
                     <ListRow>
                       <ListRowContent>
                         <ListRowTitle>
-                          <Badge
-                            size="sm"
-                            tone={
-                              browser.state === "on" ? "success" : "neutral"
-                            }
-                          >
-                            {browser.state === "on" ? "On" : "Off"}
-                          </Badge>
+                          <span className="min-w-0 truncate font-medium">
+                            {device.label}
+                          </span>
+                          {current === device.fingerprint && (
+                            <span className="text-text-muted">
+                              This browser
+                            </span>
+                          )}
                         </ListRowTitle>
+                        <ListRowMeta>
+                          Added {dateFormat.format(new Date(device.created_at))}
+                        </ListRowMeta>
                       </ListRowContent>
-                      <ListRowActions>
-                        {browser.state === "on" ? (
-                          <>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              loading={busy === "test"}
-                              disabled={busy !== null}
-                              onClick={() =>
-                                void run("test", async () => {
-                                  const result = await sendTestPush(
-                                    browser.sub,
-                                  );
-                                  if (result.removed)
-                                    throw new Error(
-                                      "This subscription expired. Turn notifications on again.",
-                                    );
-                                  if (!result.sent)
-                                    throw new Error(
-                                      "The test couldn’t be delivered.",
-                                    );
-                                  setNote("Test sent.");
-                                })
-                              }
-                            >
-                              Send test
-                            </Button>
-                            <Button
-                              variant="secondary"
-                              size="sm"
-                              loading={busy === "disable"}
-                              disabled={busy !== null}
-                              onClick={() =>
-                                void run("disable", () =>
-                                  disablePush(browser.sub),
-                                )
-                              }
-                            >
-                              Turn off
-                            </Button>
-                          </>
-                        ) : (
-                          <Button
-                            size="sm"
-                            loading={busy === "enable"}
-                            disabled={busy !== null}
-                            onClick={() =>
-                              void run("enable", () => enablePush(browser))
-                            }
-                          >
-                            Turn on notifications
-                          </Button>
-                        )}
-                      </ListRowActions>
                     </ListRow>
                   </DataListItem>
-                </DataList>
-              ) : (
-                <Guidance state={browser.state} />
-              )}
-              {note && (
-                <p role="status" className="text-sm text-text-muted">
-                  {note}
-                </p>
-              )}
-              <FieldError>{error}</FieldError>
-            </SettingsSection>
-            <SettingsSection title="Devices">
-              {devices.length === 0 ? (
-                <EmptyState>No devices are registered.</EmptyState>
-              ) : (
-                <DataList>
-                  {devices.map((device) => (
-                    <DataListItem key={device.fingerprint}>
-                      <ListRow>
-                        <ListRowContent>
-                          <ListRowTitle>
-                            <span className="min-w-0 truncate font-medium">
-                              {device.label}
-                            </span>
-                            {current === device.fingerprint && (
-                              <span className="text-text-muted">
-                                This browser
-                              </span>
-                            )}
-                          </ListRowTitle>
-                          <ListRowMeta>
-                            Added{" "}
-                            {dateFormat.format(new Date(device.created_at))}
-                          </ListRowMeta>
-                        </ListRowContent>
-                      </ListRow>
-                    </DataListItem>
-                  ))}
-                </DataList>
-              )}
-            </SettingsSection>
-          </>
-        )
+                ))}
+              </DataList>
+            )}
+          </SettingsSection>
+        </>
       )}
     </AppPage>
   );

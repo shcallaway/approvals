@@ -1,11 +1,12 @@
 import {
   Alert,
   AlertDescription,
+  AlertActions,
   AppPage,
   Badge,
   Button,
+  Field,
   FieldError,
-  LoadingState,
   SectionHeader,
   Select,
   SettingsSection,
@@ -57,6 +58,9 @@ export function AutoApprove() {
       ]}
       linkAs={Link}
       title="Approval mode"
+      status={query.isPending ? "loading" : query.isError ? "error" : "ready"}
+      error={query.isError ? "Approval mode couldn’t be loaded." : undefined}
+      onRetry={() => void query.refetch()}
       description={
         <>
           Always asks you: Face ID actions and tools in{" "}
@@ -67,13 +71,7 @@ export function AutoApprove() {
         </>
       }
     >
-      {query.isPending ? (
-        <LoadingState />
-      ) : query.isError ? (
-        <FieldError>{errorMessage(query.error)}</FieldError>
-      ) : (
-        <ModePicker state={query.data} window={live.window} />
-      )}
+      {query.data && <ModePicker state={query.data} window={live.window} />}
     </AppPage>
   );
 }
@@ -230,19 +228,13 @@ function ModePicker({
                 onSelect={() => {
                   setError(null);
                   if (m.mode === "manual") setDurationDraft(undefined);
-                  if (m.mode === "manual" && window) {
-                    void turnOff();
-                    return;
-                  }
                   setMode(m.mode);
                 }}
               />
             ))}
           </div>
-          <FieldError>{turnOffError}</FieldError>
           {configuring && (
-            <label className="flex items-center gap-3 text-sm">
-              Duration
+            <Field label="Duration" className="sm:w-72">
               <Select
                 disabled={busy || turningOff}
                 value={String(duration.seconds)}
@@ -254,7 +246,7 @@ function ModePicker({
                   </option>
                 ))}
               </Select>
-            </label>
+            </Field>
           )}
           {mode === "ai" && !state.ai_live && (
             <Alert variant="warning" announce={false}>
@@ -272,6 +264,18 @@ function ModePicker({
             announce={false}
           >
             <LiveWindowStatus window={window} />
+            <AlertActions>
+              <Button
+                variant="outline"
+                size="sm"
+                loading={turningOff}
+                disabled={busy || turningOff}
+                onClick={() => void turnOff()}
+              >
+                Turn off
+              </Button>
+            </AlertActions>
+            <FieldError>{turnOffError}</FieldError>
           </Alert>
         )}
 
@@ -325,10 +329,10 @@ function ModePicker({
       </div>
 
       {configuring && (
-        <StickyBar pinned className="grid gap-2">
+        <StickyBar pinned className="grid gap-2 sm:justify-items-start">
           <FieldError>{error}</FieldError>
           {needsServers && servers.length > 0 && (
-            <p className="text-center text-sm text-muted-foreground">
+            <p className="text-center text-sm text-muted-foreground sm:text-left">
               Pick at least one server.
             </p>
           )}
@@ -338,7 +342,7 @@ function ModePicker({
             disabled={busy || turningOff || needsServers || noPasskey}
             onClick={() => void turnOn()}
           >
-            {window ? `Switch to ${MODE_TITLES[mode]}` : "Turn on"} (Face ID)
+            {window ? `Switch to ${MODE_TITLES[mode]}` : "Start"} (Face ID)
           </Button>
         </StickyBar>
       )}

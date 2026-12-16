@@ -6,9 +6,6 @@ import {
   ConfirmDialog,
   DataList,
   DataListItem,
-  Disclosure,
-  DisclosureContent,
-  DisclosureTrigger,
   EmptyState,
   Field,
   FieldError,
@@ -17,8 +14,6 @@ import {
   ListRowContent,
   ListRowMeta,
   ListRowTitle,
-  LoadingState,
-  PageHeader,
   PageSection,
   Textarea,
   TextLink,
@@ -72,16 +67,14 @@ const FORMAT: Array<[string, string]> = [
 
 function PolicyFormat() {
   return (
-    <Disclosure>
-      <DisclosureTrigger className="text-sm">Policy format</DisclosureTrigger>
-      <DisclosureContent className="space-y-2 pt-2 text-sm text-muted-foreground">
-        {FORMAT.map(([k, v]) => (
-          <p key={k}>
-            <Code>{k}</Code> {v}
-          </p>
-        ))}
-      </DisclosureContent>
-    </Disclosure>
+    <div id="policy-format" className="space-y-2 text-sm text-muted-foreground">
+      <p className="font-medium">Policy format</p>
+      {FORMAT.map(([k, v]) => (
+        <p key={k}>
+          <Code>{k}</Code> {v}
+        </p>
+      ))}
+    </div>
   );
 }
 
@@ -145,15 +138,17 @@ function Editor({ slug, initial }: { slug: string | null; initial: string }) {
           />
         </Field>
       )}
-      <Textarea
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        spellCheck={false}
-        rows={Math.min(28, Math.max(8, text.split("\n").length + 1))}
-        className="font-mono text-xs"
-        aria-label={`Policy for ${slug ?? "the new server"}`}
-      />
       <PolicyFormat />
+      <Field label="Policy JSON">
+        <Textarea
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          spellCheck={false}
+          rows={Math.min(28, Math.max(8, text.split("\n").length + 1))}
+          className="font-mono text-xs"
+          aria-describedby="policy-format"
+        />
+      </Field>
       <FieldError>{error}</FieldError>
       <div className="flex items-center gap-4">
         <Button
@@ -198,12 +193,15 @@ export function Policies() {
     queryKey: ["policies"],
     queryFn: () => api<PolicyList>("/policies"),
   });
-  if (q.isPending) return <LoadingState />;
-  if (q.isError)
+  const crumbs = [{ label: "Policies", href: "/policies" }];
+  if (q.isPending || q.isError)
     return (
-      <AppPage>
-        <FieldError>{errorMessage(q.error)}</FieldError>
-      </AppPage>
+      <AppPage
+        title="Policies"
+        status={q.isPending ? "loading" : "error"}
+        error={q.isError ? "Policies couldn’t be loaded." : undefined}
+        onRetry={() => void q.refetch()}
+      />
     );
   const policies = [...q.data.policies].sort((a, b) =>
     a.slug.localeCompare(b.slug),
@@ -212,16 +210,22 @@ export function Policies() {
 
   if (isNew)
     return (
-      <AppPage>
-        <PageHeader title="New policy" />
+      <AppPage
+        title="New policy"
+        linkAs={Link}
+        breadcrumbs={[...crumbs, { label: "New policy" }]}
+      >
         <Editor slug={null} initial={TEMPLATE} />
       </AppPage>
     );
 
   if (slug)
     return (
-      <AppPage>
-        <PageHeader title={slug} />
+      <AppPage
+        title={slug}
+        linkAs={Link}
+        breadcrumbs={[...crumbs, { label: slug }]}
+      >
         {current ? (
           <Editor
             slug={slug}
@@ -234,15 +238,14 @@ export function Policies() {
     );
 
   return (
-    <AppPage>
-      <PageHeader
-        title="Policies"
-        actions={
-          <Button asChild size="sm">
-            <Link to="/policies/new">New policy</Link>
-          </Button>
-        }
-      />
+    <AppPage
+      title="Policies"
+      actions={
+        <Button asChild size="sm">
+          <Link to="/policies/new">New policy</Link>
+        </Button>
+      }
+    >
       <PageSection>
         {policies.length === 0 ? (
           <EmptyState>No policies.</EmptyState>

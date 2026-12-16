@@ -12,6 +12,7 @@ import {
   ListRowDescription,
   ListRowMeta,
   ListRowTitle,
+  SectionHeader,
 } from "@shcallaway/gui";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -30,7 +31,7 @@ import {
   usePins,
 } from "../lib/pins";
 
-const CRUMB = { label: "Always ask me", to: "/always-ask" };
+const CRUMB = { label: "Always ask me", href: "/always-ask" };
 
 /** Servers whose tools can be pinned; pinned servers first. */
 export function AlwaysAsk() {
@@ -45,6 +46,7 @@ export function AlwaysAsk() {
   const servers = q ? all.filter((s) => s.slug.includes(q)) : all;
   return (
     <EntityListPage
+      layout="default"
       title="Always ask me"
       description="Tools that always wait for you, even during auto-approve."
       linkAs={Link}
@@ -86,7 +88,7 @@ export function AlwaysAsk() {
                   </ListRowTitle>
                   <ListRowMeta>
                     {s.strong
-                      ? "Everything, with your passkey"
+                      ? "Every tool asks, with your passkey"
                       : s.pinned_count !== null
                         ? s.pinned_count === 0
                           ? "None pinned"
@@ -120,13 +122,15 @@ function Row({
   const idle = tool.pinned && tool.held === "never" && !strong;
   return (
     <DataListItem className="flex items-center">
-      <Checkbox
-        checked={tool.pinned}
-        disabled={strong || busy}
-        onCheckedChange={(v) => onToggle(v === true)}
-        className="mx-3 shrink-0"
-        aria-label={`Always ask me for ${tool.title ?? tool.name}`}
-      />
+      {!strong && (
+        <Checkbox
+          checked={tool.pinned}
+          disabled={busy}
+          onCheckedChange={(v) => onToggle(v === true)}
+          className="mx-3 shrink-0"
+          aria-label={`Always ask me for ${tool.title ?? tool.name}`}
+        />
+      )}
       <ListRow interactive={false} className="min-w-0 flex-1 py-2.5 pl-1">
         <ListRowContent>
           <ListRowTitle>
@@ -137,7 +141,7 @@ function Row({
           {tool.description && (
             <ListRowDescription>{tool.description}</ListRowDescription>
           )}
-          {glob && (
+          {!strong && glob && (
             <ListRowMeta>
               Pinned with every tool matching <Code>{glob.pattern}</Code>
             </ListRowMeta>
@@ -175,7 +179,9 @@ export function AlwaysAskServer() {
         `${t.name} ${t.title ?? ""} ${t.description}`.toLowerCase().includes(q),
       )
     : tools;
-  const pinnedCount = tools.filter((t) => t.pinned).length;
+  const effectivePins = tools.filter((t) => t.pinned && t.held !== "never");
+  const idlePins = shown.filter((t) => t.pinned && t.held === "never");
+  const listed = strong ? shown : shown.filter((t) => !idlePins.includes(t));
 
   async function send(
     tool: PinTool,
@@ -225,15 +231,12 @@ export function AlwaysAskServer() {
 
   return (
     <EntityListPage
+      layout="default"
       title={slug}
-      description={
-        strong
-          ? "Every tool here already needs your passkey, so none can be switched off."
-          : undefined
-      }
+      description={strong ? "Every tool asks, with your passkey." : undefined}
       meta={
         detail && !strong && detail.tools_status === "ok"
-          ? `${plural(pinnedCount, "tool")} always ask you`
+          ? `${plural(effectivePins.length, "effective pin")}`
           : undefined
       }
       breadcrumbs={[CRUMB, { label: slug }]}
@@ -243,13 +246,19 @@ export function AlwaysAskServer() {
           ? "loading"
           : server.isError
             ? "error"
-            : detail?.tools_status !== "ok"
-              ? "empty"
-              : shown.length === 0
-                ? "no-results"
-                : "ready"
+            : detail?.tools_status === "unavailable"
+              ? "error"
+              : detail?.tools_status !== "ok"
+                ? "empty"
+                : shown.length === 0
+                  ? "no-results"
+                  : "ready"
       }
-      error={server.isError ? errorMessage(server.error) : undefined}
+      error={
+        server.isError || detail?.tools_status === "unavailable"
+          ? "Couldn’t load this server’s tools."
+          : undefined
+      }
       onRetry={() => void server.refetch()}
       emptyState={
         <FieldError>
@@ -272,7 +281,7 @@ export function AlwaysAskServer() {
     >
       <FieldError>{error}</FieldError>
       <DataList>
-        {shown.map((tool) => (
+        {listed.map((tool) => (
           <Row
             key={tool.name}
             tool={tool}
@@ -282,6 +291,22 @@ export function AlwaysAskServer() {
           />
         ))}
       </DataList>
+      {!strong && idlePins.length > 0 && (
+        <>
+          <SectionHeader title="Pins with no effect" />
+          <DataList>
+            {idlePins.map((tool) => (
+              <Row
+                key={tool.name}
+                tool={tool}
+                strong={false}
+                busy={busy === tool.name}
+                onToggle={(on) => toggle(tool, on)}
+              />
+            ))}
+          </DataList>
+        </>
+      )}
       <ConfirmDialog
         open={globOff !== null}
         onOpenChange={(open) => !open && setGlobOff(null)}

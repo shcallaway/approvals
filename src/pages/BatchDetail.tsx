@@ -7,19 +7,13 @@ import {
   Code,
   DataList,
   DataListItem,
-  Disclosure,
-  DisclosureContent,
-  DisclosureTrigger,
   FieldError,
-  LoadingState,
-  PageHeader,
   PageSection,
-  PageTitle,
   SectionHeader,
 } from "@shcallaway/gui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import { ArgsPreview } from "../components/ArgsPreview";
 import { DecisionBar } from "../components/DecisionBar";
 import { PasskeyNotice, usePasskeyGate } from "../components/PasskeyNotice";
@@ -58,7 +52,7 @@ function Item({
             id={id}
             checked={checked}
             onCheckedChange={(v) => onChecked(v === true)}
-            className="mt-0.5"
+            className="mt-0.5 shrink-0"
             aria-label={`Approve item ${item.index}`}
           />
         ) : (
@@ -109,15 +103,10 @@ function Item({
               ? " · returned an error"
               : ""}
           </p>
-          <Disclosure>
-            <DisclosureTrigger className="text-xs">Details</DisclosureTrigger>
-            <DisclosureContent className="space-y-2 pt-2">
-              <ArgsPreview value={item.args_preview} />
-              <p className="text-xs text-muted-foreground">
-                Args hash <Code className="break-all">{item.args_hash}</Code>
-              </p>
-            </DisclosureContent>
-          </Disclosure>
+          <ArgsPreview value={item.args_preview} />
+          <p className="text-xs text-muted-foreground">
+            Args hash <Code className="break-all">{item.args_hash}</Code>
+          </p>
         </div>
         {batch.status !== "pending" && (
           <Badge {...itemLook} className="shrink-0">
@@ -164,17 +153,24 @@ export function BatchDetail() {
   );
   const gate = usePasskeyGate(needsPasskey);
 
-  if (q.isPending) return <LoadingState />;
-  if (q.isError || !batch)
+  const breadcrumbs = [{ label: "Approvals", href: "/" }, { label: "Batch" }];
+  if (q.isPending || q.isError || !batch) {
+    const missing = q.error instanceof ApiError && q.error.status === 404;
     return (
-      <AppPage>
-        <FieldError>
-          {q.error instanceof ApiError && q.error.status === 404
+      <AppPage
+        title="Batch"
+        breadcrumbs={breadcrumbs}
+        linkAs={Link}
+        status={q.isPending ? "loading" : "error"}
+        error={
+          missing
             ? "This batch doesn't exist."
-            : errorMessage(q.error)}
-        </FieldError>
-      </AppPage>
+            : "The batch couldn’t be loaded."
+        }
+        onRetry={missing ? undefined : () => void q.refetch()}
+      />
     );
+  }
 
   const pending = batch.status === "pending";
   const canWeb = batch.methods.includes("web");
@@ -217,16 +213,16 @@ export function BatchDetail() {
   const [statusText, statusLook] = statusBadge(batch.status);
 
   return (
-    <AppPage>
-      <PageHeader
-        actions={
-          <Badge {...statusLook} className="shrink-0">
-            {statusText}
-          </Badge>
-        }
-      >
-        <PageTitle>{batch.title}</PageTitle>
-      </PageHeader>
+    <AppPage
+      breadcrumbs={breadcrumbs}
+      linkAs={Link}
+      title={batch.title}
+      actions={
+        <Badge {...statusLook} className="shrink-0">
+          {statusText}
+        </Badge>
+      }
+    >
       <PageSection>
         <Properties
           rows={[
@@ -270,21 +266,23 @@ export function BatchDetail() {
             />
           ))}
         </DataList>
+        {/* Same section as the list (as on Inbox), so the bar's sticky
+            bottom has the whole list as its scroll range. */}
+        {pending && canWeb && (
+          <>
+            {gate.blocked && <PasskeyNotice />}
+            <FieldError>{error}</FieldError>
+            <DecisionBar
+              approveLabel={`Approve ${picked.size}${needsPasskey ? " with passkey" : ""}`}
+              denyLabel="Deny all"
+              disabled={picked.size === 0 || gate.blocked}
+              busy={busy}
+              onApprove={() => void decide("approved")}
+              onDeny={() => void decide("denied")}
+            />
+          </>
+        )}
       </PageSection>
-      {pending && canWeb && (
-        <PageSection>
-          {gate.blocked && <PasskeyNotice />}
-          <FieldError>{error}</FieldError>
-          <DecisionBar
-            approveLabel={`Approve ${picked.size}${needsPasskey ? " with passkey" : ""}`}
-            denyLabel="Deny all"
-            disabled={picked.size === 0 || gate.blocked}
-            busy={busy}
-            onApprove={() => void decide("approved")}
-            onDeny={() => void decide("denied")}
-          />
-        </PageSection>
-      )}
       {pending && !canWeb && (
         <Alert variant="warning" announce={false}>
           <AlertDescription>

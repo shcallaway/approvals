@@ -13,6 +13,8 @@ import {
   ListRowMeta,
   ListRowTitle,
   SectionHeader,
+  StatusDot,
+  TextLink,
 } from "@shcallaway/gui";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -69,14 +71,14 @@ export function ModeIndicator() {
   const { query, window, left, mode } = useLiveMode();
   if (!query.data) return null;
   return (
-    <Button asChild variant="secondary" size="sm">
+    <TextLink asChild muted>
       <Link to="/auto-approve">
-        <span className="tabular-nums">
+        <StatusDot tone={window ? "info" : "neutral"} className="tabular-nums">
           {MODE_TITLES[mode]}
-          {window && (left === null ? " · On" : ` · ${timeLeft(left)} left`)}
-        </span>
+          {window && (left === null ? ", on" : `, ${timeLeft(left)} left`)}
+        </StatusDot>
       </Link>
-    </Button>
+    </TextLink>
   );
 }
 
