@@ -1,4 +1,5 @@
 import {
+  ActionBar,
   Alert,
   AlertDescription,
   AlertActions,
@@ -18,7 +19,7 @@ import { Link } from "react-router-dom";
 import { LiveWindowStatus, useTurnOff } from "../components/AutoApprove";
 import { PasskeyNotice } from "../components/PasskeyNotice";
 import { ServerPicker } from "../components/ServerPicker";
-import { StickyBar } from "../components/StickyBar";
+
 import type { AutoApproveState, AutoApproveWindow } from "../gen/api";
 import { api, errorMessage } from "../lib/api";
 import {
@@ -324,7 +325,7 @@ function ModePicker({
       </div>
 
       {configuring && (
-        <StickyBar pinned className="grid gap-2 sm:justify-items-start">
+        <ActionBar pinned className="grid gap-2 sm:justify-items-start">
           <FieldError>{error}</FieldError>
           {needsServers && servers.length > 0 && (
             <p className="text-center text-sm text-muted-foreground sm:text-left">
@@ -339,7 +340,7 @@ function ModePicker({
           >
             {window ? `Switch to ${MODE_TITLES[mode]}` : "Start"} (Face ID)
           </Button>
-        </StickyBar>
+        </ActionBar>
       )}
     </>
   );

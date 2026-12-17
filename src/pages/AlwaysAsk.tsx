@@ -46,7 +46,6 @@ export function AlwaysAsk() {
   const servers = q ? all.filter((s) => s.slug.includes(q)) : all;
   return (
     <EntityListPage
-      layout="default"
       title="Always ask me"
       description="Tools that always wait for you, even during auto-approve."
       linkAs={Link}
@@ -231,7 +230,6 @@ export function AlwaysAskServer() {
 
   return (
     <EntityListPage
-      layout="default"
       title={slug}
       description={strong ? "Every tool asks, with your passkey." : undefined}
       meta={

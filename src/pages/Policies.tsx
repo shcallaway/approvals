@@ -241,7 +241,7 @@ export function Policies() {
     <AppPage
       title="Policies"
       actions={
-        <Button asChild size="sm">
+        <Button asChild>
           <Link to="/policies/new">New policy</Link>
         </Button>
       }
