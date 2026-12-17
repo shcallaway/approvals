@@ -45,11 +45,7 @@ export function ArgsPreview({
   return (
     <div className="space-y-3">
       {diff.length > 0 && <PolicyDiff lines={diff} />}
-      <CodeBlock
-        value={text}
-        label={label}
-        wrap
-      />
+      <CodeBlock value={text} label={label} wrap />
     </div>
   );
 }

@@ -87,4 +87,3 @@ export function LiveWindowStatus({ window }: { window: AutoApproveWindow }) {
     </>
   );
 }
-

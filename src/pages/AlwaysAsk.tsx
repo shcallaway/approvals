@@ -5,13 +5,16 @@ import {
   DataList,
   DataListItem,
   EntityListPage,
-  FieldError,
+  ActionMessage,
+  Badge,
+  isUserCancel,
   FilterBar,
   ListRow,
   ListRowContent,
   ListRowDescription,
   ListRowMeta,
   ListRowTitle,
+  ListRowTrailing,
   SectionHeader,
 } from "@shcallaway/gui";
 import { useQueryClient } from "@tanstack/react-query";
@@ -138,19 +141,33 @@ function Row({
             </span>
           </ListRowTitle>
           {tool.description && (
-            <ListRowDescription>{tool.description}</ListRowDescription>
-          )}
-          {!strong && glob && (
-            <ListRowMeta>
-              Pinned with every tool matching <Code>{glob.pattern}</Code>
-            </ListRowMeta>
-          )}
-          {idle && (
-            <ListRowMeta>
-              Runs without asking today, so this pin has no effect yet.
-            </ListRowMeta>
+            <ListRowDescription className="truncate">
+              {tool.description}
+            </ListRowDescription>
           )}
         </ListRowContent>
+        {((!strong && glob) || idle) && (
+          <ListRowTrailing>
+            {!strong && glob && (
+              <Badge
+                size="sm"
+                tone="neutral"
+                title="Pinned with every tool matching this pattern"
+              >
+                via {glob.pattern}
+              </Badge>
+            )}
+            {idle && (
+              <Badge
+                size="sm"
+                tone="neutral"
+                title="Runs without asking today, so this pin has no effect yet"
+              >
+                No effect yet
+              </Badge>
+            )}
+          </ListRowTrailing>
+        )}
       </ListRow>
     </DataListItem>
   );
@@ -207,7 +224,8 @@ export function AlwaysAskServer() {
         queryClient.invalidateQueries({ queryKey: PINS_KEY, exact: true }),
       ]);
     } catch (err) {
-      setError(errorMessage(err));
+      // A dismissed passkey prompt is not an error.
+      if (!isUserCancel(err)) setError(errorMessage(err));
       await queryClient.invalidateQueries({ queryKey: pinServerKey(slug) });
     } finally {
       setBusy(null);
@@ -259,11 +277,11 @@ export function AlwaysAskServer() {
       }
       onRetry={() => void server.refetch()}
       emptyState={
-        <FieldError>
+        <ActionMessage tone="error">
           {detail?.tools_status === "query_first"
             ? "This server has no fixed tool list to pin."
             : "Can't reach this server to list its tools right now."}
-        </FieldError>
+        </ActionMessage>
       }
       onClearFilters={() => setQuery("")}
       filters={
@@ -277,7 +295,7 @@ export function AlwaysAskServer() {
         />
       }
     >
-      <FieldError>{error}</FieldError>
+      <ActionMessage tone="error">{error}</ActionMessage>
       <DataList>
         {listed.map((tool) => (
           <Row

@@ -7,7 +7,7 @@ import {
   DataList,
   DataListItem,
   EmptyState,
-  FieldError,
+  ActionMessage,
   ListRow,
   ListRowActions,
   ListRowContent,
@@ -148,7 +148,7 @@ export function Notifications() {
                 {note}
               </p>
             )}
-            <FieldError>{error}</FieldError>
+            <ActionMessage tone="error">{error}</ActionMessage>
           </SettingsSection>
           <SettingsSection title="Devices">
             {devices.length === 0 ? (

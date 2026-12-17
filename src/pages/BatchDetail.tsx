@@ -292,7 +292,9 @@ export function BatchDetail() {
         )}
         <ActionMessage tone="error">{error}</ActionMessage>
         {pending && !canWeb && (
-          <StatusLine>Its policy allows deciding it only outside this app</StatusLine>
+          <StatusLine>
+            Its policy allows deciding it only outside this app
+          </StatusLine>
         )}
       </PageSection>
     </AppPage>

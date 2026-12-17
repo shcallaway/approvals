@@ -119,29 +119,29 @@ function QueueStatus() {
       : Math.ceil((Date.parse(window.expires_at) - now) / 1000);
   return (
     <div className="grid gap-1">
-    <StatusLine
-      tone="info"
-      action={
-        <Button
-          variant="link"
-          size="sm"
-          className="h-auto min-h-0 p-0"
-          loading={busy}
-          onClick={() => void turnOff()}
-        >
-          Turn off
-        </Button>
-      }
-    >
-      {MODE_TITLES[window.kind]} on
-      {left !== null && (
-        <>
-          {" "}
-          · <span className="tabular-nums">{countdown(left)}</span> left
-        </>
-      )}
-    </StatusLine>
-    <ActionMessage tone="error">{error}</ActionMessage>
+      <StatusLine
+        tone="info"
+        action={
+          <Button
+            variant="link"
+            size="sm"
+            className="h-auto min-h-0 p-0"
+            loading={busy}
+            onClick={() => void turnOff()}
+          >
+            Turn off
+          </Button>
+        }
+      >
+        {MODE_TITLES[window.kind]} on
+        {left !== null && (
+          <>
+            {" "}
+            · <span className="tabular-nums">{countdown(left)}</span> left
+          </>
+        )}
+      </StatusLine>
+      <ActionMessage tone="error">{error}</ActionMessage>
     </div>
   );
 }
@@ -231,7 +231,9 @@ function History({ items }: { items: Item[] }) {
         return (
           <DataListItem key={item.id}>
             <ListRow asChild>
-              <Link to={item.kind === "batch" ? `/b/${item.id}` : `/r/${item.id}`}>
+              <Link
+                to={item.kind === "batch" ? `/b/${item.id}` : `/r/${item.id}`}
+              >
                 <ListRowContent>
                   <ListRowTitle>
                     <span className="min-w-0 truncate font-medium">
@@ -264,7 +266,8 @@ export function Inbox() {
   const passkeys = usePasskeys();
   const q = view === "pending" ? pending : recent;
   const items = rows(q.data);
-  const noPasskey = passkeys.data !== undefined && passkeys.data.passkeys.length === 0;
+  const noPasskey =
+    passkeys.data !== undefined && passkeys.data.passkeys.length === 0;
 
   const queue: QueueItem[] = items.map((item) => ({
     id: item.id,

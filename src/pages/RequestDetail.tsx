@@ -112,8 +112,13 @@ export function RequestDetail() {
                 : r.requested_by,
             },
             { label: "Requested", value: absolute(r.created_at) },
-            pending ? { label: "Expires", value: relative(r.expires_at) } : null,
-            { label: "Approval", value: r.passkey_required ? "Passkey" : "Tap" },
+            pending
+              ? { label: "Expires", value: relative(r.expires_at) }
+              : null,
+            {
+              label: "Approval",
+              value: r.passkey_required ? "Passkey" : "Tap",
+            },
             r.decided_at
               ? {
                   label: "Decided",
@@ -123,7 +128,10 @@ export function RequestDetail() {
             r.read_only !== null
               ? { label: "Read only", value: r.read_only ? "Yes" : "No" }
               : null,
-            { label: "Args hash", value: <Code className="break-all">{r.args_hash}</Code> },
+            {
+              label: "Args hash",
+              value: <Code className="break-all">{r.args_hash}</Code>,
+            },
           ].filter((item) => item !== null)}
         />
         <ArgsPreview value={r.args_preview} />
@@ -159,7 +167,9 @@ export function RequestDetail() {
         </PageSection>
       )}
       {pending && !canWeb && (
-        <StatusLine>Its policy allows deciding it only outside this app</StatusLine>
+        <StatusLine>
+          Its policy allows deciding it only outside this app
+        </StatusLine>
       )}
     </AppPage>
   );

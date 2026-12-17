@@ -9,7 +9,8 @@ import {
   DataListItem,
   EmptyState,
   Field,
-  FieldError,
+  ActionMessage,
+  isUserCancel,
   Input,
   ListRow,
   ListRowActions,
@@ -53,7 +54,8 @@ export function Passkeys() {
       await registerPasskey(name.trim() || "Passkey");
       setName("");
     } catch (err) {
-      setError(errorMessage(err));
+      // A dismissed passkey prompt is not an error.
+      if (!isUserCancel(err)) setError(errorMessage(err));
     } finally {
       setAdding(false);
       await refresh();
@@ -71,7 +73,8 @@ export function Passkeys() {
       });
       setRemoving(null);
     } catch (err) {
-      setError(errorMessage(err));
+      // A dismissed passkey prompt is not an error.
+      if (!isUserCancel(err)) setError(errorMessage(err));
       setRemoving(null);
     } finally {
       setBusyRemove(false);
@@ -165,7 +168,7 @@ export function Passkeys() {
             Add passkey
           </Button>
         </form>
-        <FieldError>{error}</FieldError>
+        <ActionMessage tone="error">{error}</ActionMessage>
       </PageSection>
       <ConfirmDialog
         open={removing !== null}

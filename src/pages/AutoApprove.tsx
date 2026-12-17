@@ -7,7 +7,9 @@ import {
   Badge,
   Button,
   Field,
-  FieldError,
+  ActionMessage,
+  StatusLine,
+  isUserCancel,
   SectionHeader,
   Select,
   SettingsSection,
@@ -200,7 +202,8 @@ function ModePicker({
       queryClient.setQueryData(AUTO_APPROVE_KEY, next);
       setDurationDraft(undefined);
     } catch (err) {
-      setError(errorMessage(err));
+      // A dismissed passkey prompt is not an error.
+      if (!isUserCancel(err)) setError(errorMessage(err));
     } finally {
       setBusy(false);
       await queryClient.invalidateQueries({ queryKey: AUTO_APPROVE_KEY });
@@ -245,12 +248,10 @@ function ModePicker({
             </Field>
           )}
           {mode === "ai" && !state.ai_live && (
-            <Alert variant="warning" announce={false}>
-              <AlertDescription>
-                The AI reviewer is still in trial: it reviews every call but all
-                of them ask you.
-              </AlertDescription>
-            </Alert>
+            <StatusLine tone="info">
+              The AI reviewer is in trial: it reviews every call, and all of
+              them still ask you
+            </StatusLine>
           )}
         </section>
 
@@ -271,7 +272,7 @@ function ModePicker({
                 Turn off
               </Button>
             </AlertActions>
-            <FieldError>{turnOffError}</FieldError>
+            <ActionMessage tone="error">{turnOffError}</ActionMessage>
           </Alert>
         )}
 
@@ -326,7 +327,7 @@ function ModePicker({
 
       {configuring && (
         <ActionBar pinned className="grid gap-2 sm:justify-items-start">
-          <FieldError>{error}</FieldError>
+          <ActionMessage tone="error">{error}</ActionMessage>
           {needsServers && servers.length > 0 && (
             <p className="text-center text-sm text-muted-foreground sm:text-left">
               Pick at least one server.
