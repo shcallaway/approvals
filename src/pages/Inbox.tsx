@@ -341,12 +341,10 @@ export function Inbox() {
         error={q.isError ? "Approvals couldn’t be loaded." : undefined}
         onRetry={() => void q.refetch()}
         tabs={
-          q.isSuccess ? (
-            <TabsList aria-label="Approval history">
-              <TabsTrigger value="pending">Pending</TabsTrigger>
-              <TabsTrigger value="recent">Recent</TabsTrigger>
-            </TabsList>
-          ) : undefined
+          <TabsList aria-label="Approval history">
+            <TabsTrigger value="pending">Pending</TabsTrigger>
+            <TabsTrigger value="recent">Recent</TabsTrigger>
+          </TabsList>
         }
       >
         <TabsContent value="pending" className="mt-0">
