@@ -1,29 +1,31 @@
 import {
-  Alert,
-  AlertDescription,
+  ActionBar,
+  ActionMessage,
   AppPage,
   Badge,
+  Button,
   Checkbox,
   Code,
   DataList,
   DataListItem,
-  FieldError,
+  Facts,
   PageSection,
   SectionHeader,
+  StatusLine,
+  TextLink,
+  useAction,
 } from "@shcallaway/gui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { ArgsPreview } from "../components/ArgsPreview";
-import { DecisionBar } from "../components/DecisionBar";
-import { PasskeyNotice, usePasskeyGate } from "../components/PasskeyNotice";
-import { Properties } from "../components/Properties";
+import { usePasskeyGate } from "../components/PasskeyNotice";
 import type {
   ApprovalBatch,
   ApprovalBatchItem,
   DecisionResult,
 } from "@shcallaway/approvals-protocol";
-import { ApiError, api, errorMessage } from "../lib/api";
+import { ApiError, api } from "../lib/api";
 import { absolute, plural, relative, statusBadge } from "../lib/format";
 import { assertFor } from "../lib/passkey";
 
@@ -122,8 +124,6 @@ export function BatchDetail() {
   const { id = "" } = useParams();
   const queryClient = useQueryClient();
   const [selected, setSelected] = useState<Set<string> | null>(null);
-  const [busy, setBusy] = useState<"approve" | "deny" | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const q = useQuery({
     queryKey: ["batch", id],
     queryFn: () => api<ApprovalBatch>(`/batches/${encodeURIComponent(id)}`),
@@ -152,6 +152,9 @@ export function BatchDetail() {
     ),
   );
   const gate = usePasskeyGate(needsPasskey);
+  // `decide` is hoisted; it runs only on click. A dismissed prompt shows nothing.
+  const approve = useAction(() => decide("approved"));
+  const deny = useAction(() => decide("denied"));
 
   const breadcrumbs = [{ label: "Approvals", href: "/" }, { label: "Batch" }];
   if (q.isPending || q.isError || !batch) {
@@ -176,8 +179,6 @@ export function BatchDetail() {
   const canWeb = batch.methods.includes("web");
 
   async function decide(decision: "approved" | "denied") {
-    setBusy(decision === "approved" ? "approve" : "deny");
-    setError(null);
     try {
       const path = `/batches/${encodeURIComponent(id)}`;
       const itemIds = [...picked];
@@ -192,10 +193,7 @@ export function BatchDetail() {
             ? { decision, itemIds, assertion }
             : { decision },
       });
-    } catch (err) {
-      setError(errorMessage(err));
     } finally {
-      setBusy(null);
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["batch", id] }),
         queryClient.invalidateQueries({ queryKey: ["requests"] }),
@@ -211,50 +209,49 @@ export function BatchDetail() {
   };
 
   const [statusText, statusLook] = statusBadge(batch.status);
-
+  const busy = approve.busy || deny.busy;
+  const error = approve.error ?? deny.error;
   return (
     <AppPage
       breadcrumbs={breadcrumbs}
       linkAs={Link}
       title={batch.title}
-      actions={
-        <Badge {...statusLook} className="shrink-0">
-          {statusText}
-        </Badge>
-      }
+      meta={<Badge {...statusLook}>{statusText}</Badge>}
     >
       <PageSection>
-        <Properties
-          rows={[
-            [
-              "Requested by",
-              batch.client
+        <Facts
+          items={[
+            {
+              label: "Requested by",
+              value: batch.client
                 ? `${batch.requested_by} (${batch.client})`
                 : batch.requested_by,
-            ],
-            ["Requested", absolute(batch.created_at)],
-            pending && ["Expires", relative(batch.expires_at)],
-            batch.decided_at && [
-              "Decided",
-              `${absolute(batch.decided_at)}${batch.decision_via ? ` via ${batch.decision_via}` : ""}`,
-            ],
-          ]}
+            },
+            { label: "Requested", value: absolute(batch.created_at) },
+            pending
+              ? { label: "Expires", value: relative(batch.expires_at) }
+              : null,
+            batch.decided_at
+              ? {
+                  label: "Decided",
+                  value: `${absolute(batch.decided_at)}${batch.decision_via ? ` via ${batch.decision_via}` : ""}`,
+                }
+              : null,
+          ].filter((item) => item !== null)}
         />
       </PageSection>
-      {pending && batch.judge_flagged > 0 && (
-        <Alert variant="warning" announce={false}>
-          <AlertDescription>
-            AI review flagged {batch.judge_flagged} of {batch.gated_count}{" "}
-            items, so the whole batch waits for you.
-          </AlertDescription>
-        </Alert>
-      )}
       <PageSection>
         <SectionHeader
           title={`${plural(batch.item_count, "item")}${
             pending ? ` · ${picked.size} of ${batch.gated_count} selected` : ""
           }`}
         />
+        {pending && batch.judge_flagged > 0 && (
+          <StatusLine tone="warning">
+            AI review flagged {batch.judge_flagged} of {batch.gated_count}, so
+            the batch waits for you
+          </StatusLine>
+        )}
         <DataList>
           {batch.items.map((item) => (
             <Item
@@ -266,31 +263,40 @@ export function BatchDetail() {
             />
           ))}
         </DataList>
-        {/* Same section as the list (as on Inbox), so the bar's sticky
-            bottom has the whole list as its scroll range. */}
         {pending && canWeb && (
-          <>
-            {gate.blocked && <PasskeyNotice />}
-            <FieldError>{error}</FieldError>
-            <DecisionBar
-              approveLabel={`Approve ${picked.size}${needsPasskey ? " with passkey" : ""}`}
-              denyLabel="Deny all"
-              disabled={picked.size === 0 || gate.blocked}
-              busy={busy}
-              onApprove={() => void decide("approved")}
-              onDeny={() => void decide("denied")}
-            />
-          </>
+          <ActionBar pinned>
+            {gate.blocked && (
+              <span className="text-xs text-muted-foreground">
+                Needs a passkey ·{" "}
+                <TextLink asChild>
+                  <Link to="/passkeys">Add one</Link>
+                </TextLink>
+              </span>
+            )}
+            <Button
+              variant="outline"
+              loading={deny.busy}
+              disabled={busy}
+              onClick={() => void deny.run()}
+            >
+              Deny all
+            </Button>
+            <Button
+              loading={approve.busy}
+              disabled={busy || picked.size === 0 || gate.blocked}
+              onClick={() => void approve.run()}
+            >
+              Approve {picked.size}
+            </Button>
+          </ActionBar>
+        )}
+        <ActionMessage tone="error">{error}</ActionMessage>
+        {pending && !canWeb && (
+          <StatusLine>
+            Its policy allows deciding it only outside this app
+          </StatusLine>
         )}
       </PageSection>
-      {pending && !canWeb && (
-        <Alert variant="warning" announce={false}>
-          <AlertDescription>
-            Its policy doesn't allow deciding it here.
-          </AlertDescription>
-        </Alert>
-      )}
-      {!pending && error && <FieldError>{error}</FieldError>}
     </AppPage>
   );
 }

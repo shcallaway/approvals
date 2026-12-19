@@ -1,32 +1,31 @@
 import {
-  Alert,
-  AlertDescription,
+  ActionBar,
+  ActionMessage,
   AppPage,
   Badge,
+  Button,
   Code,
-  FieldError,
+  Facts,
   PageSection,
+  StatusLine,
+  TextLink,
+  useAction,
 } from "@shcallaway/gui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { ArgsPreview } from "../components/ArgsPreview";
-import { DecisionBar } from "../components/DecisionBar";
-import { PasskeyNotice, usePasskeyGate } from "../components/PasskeyNotice";
-import { Properties } from "../components/Properties";
+import { usePasskeyGate } from "../components/PasskeyNotice";
 import type {
   ApprovalRequest,
   DecisionResult,
 } from "@shcallaway/approvals-protocol";
-import { ApiError, api, errorMessage } from "../lib/api";
+import { ApiError, api } from "../lib/api";
 import { absolute, relative, splitOperation, statusBadge } from "../lib/format";
 import { assertFor } from "../lib/passkey";
 
 export function RequestDetail() {
   const { id = "" } = useParams();
   const queryClient = useQueryClient();
-  const [busy, setBusy] = useState<"approve" | "deny" | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const q = useQuery({
     queryKey: ["request", id],
     queryFn: () => api<ApprovalRequest>(`/requests/${encodeURIComponent(id)}`),
@@ -38,6 +37,10 @@ export function RequestDetail() {
   });
 
   const gate = usePasskeyGate(q.data?.passkey_required === true);
+  // A dismissed passkey prompt is not an error: useAction shows nothing for it.
+  // `decide` is hoisted; it runs only on click, after `r` is set.
+  const approve = useAction(() => decide("approved"));
+  const deny = useAction(() => decide("denied"));
 
   const breadcrumbs = [{ label: "Approvals", href: "/" }, { label: "Request" }];
   if (q.isPending || q.isError) {
@@ -64,8 +67,6 @@ export function RequestDetail() {
   const canWeb = r.methods.includes("web");
 
   async function decide(decision: "approved" | "denied") {
-    setBusy(decision === "approved" ? "approve" : "deny");
-    setError(null);
     try {
       const path = `/requests/${encodeURIComponent(id)}`;
       const assertion =
@@ -76,10 +77,7 @@ export function RequestDetail() {
         method: "POST",
         body: { decision, assertion },
       });
-    } catch (err) {
-      setError(errorMessage(err));
     } finally {
-      setBusy(null);
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["request", id] }),
         queryClient.invalidateQueries({ queryKey: ["requests"] }),
@@ -89,65 +87,90 @@ export function RequestDetail() {
 
   const [statusText, statusLook] = statusBadge(r.status);
 
+  const busy = approve.busy || deny.busy;
+  const error = approve.error ?? deny.error;
+
   return (
     <AppPage
       breadcrumbs={breadcrumbs}
       linkAs={Link}
       title={<span className="break-all">{op}</span>}
-      actions={
-        <Badge {...statusLook} className="shrink-0">
-          {statusText}
-        </Badge>
-      }
+      meta={<Badge {...statusLook}>{statusText}</Badge>}
     >
       <PageSection>
-        <Properties
-          rows={[
-            ["Server", server],
-            ["Rule", r.rule_label],
-            pending && r.judge_reason && ["AI review", r.judge_reason],
-            [
-              "Requested by",
-              r.client ? `${r.requested_by} (${r.client})` : r.requested_by,
-            ],
-            ["Requested", absolute(r.created_at)],
-            pending && ["Expires", relative(r.expires_at)],
-            ["Approval", r.passkey_required ? "Passkey" : "Tap"],
-            r.decided_at && [
-              "Decided",
-              `${absolute(r.decided_at)}${r.decision_via ? ` via ${r.decision_via}` : ""}`,
-            ],
-            r.read_only !== null && ["Read only", r.read_only ? "Yes" : "No"],
-          ]}
+        <Facts
+          items={[
+            { label: "Server", value: server },
+            { label: "Rule", value: r.rule_label },
+            pending && r.judge_reason
+              ? { label: "AI review", value: r.judge_reason }
+              : null,
+            {
+              label: "Requested by",
+              value: r.client
+                ? `${r.requested_by} (${r.client})`
+                : r.requested_by,
+            },
+            { label: "Requested", value: absolute(r.created_at) },
+            pending
+              ? { label: "Expires", value: relative(r.expires_at) }
+              : null,
+            {
+              label: "Approval",
+              value: r.passkey_required ? "Passkey" : "Tap",
+            },
+            r.decided_at
+              ? {
+                  label: "Decided",
+                  value: `${absolute(r.decided_at)}${r.decision_via ? ` via ${r.decision_via}` : ""}`,
+                }
+              : null,
+            r.read_only !== null
+              ? { label: "Read only", value: r.read_only ? "Yes" : "No" }
+              : null,
+            {
+              label: "Args hash",
+              value: <Code className="break-all">{r.args_hash}</Code>,
+            },
+          ].filter((item) => item !== null)}
         />
         <ArgsPreview value={r.args_preview} />
-        <p className="text-xs text-muted-foreground">
-          Args hash <Code className="break-all">{r.args_hash}</Code>
-        </p>
       </PageSection>
       {pending && canWeb && (
         <PageSection>
-          {gate.blocked && <PasskeyNotice />}
-          <FieldError>{error}</FieldError>
-          <DecisionBar
-            approveLabel={
-              r.passkey_required ? "Approve with passkey" : "Approve"
-            }
-            disabled={gate.blocked}
-            busy={busy}
-            onApprove={() => void decide("approved")}
-            onDeny={() => void decide("denied")}
-          />
+          <ActionBar pinned>
+            {gate.blocked && (
+              <span className="text-xs text-muted-foreground">
+                Needs a passkey ·{" "}
+                <TextLink asChild>
+                  <Link to="/passkeys">Add one</Link>
+                </TextLink>
+              </span>
+            )}
+            <Button
+              variant="outline"
+              loading={deny.busy}
+              disabled={busy}
+              onClick={() => void deny.run()}
+            >
+              Deny
+            </Button>
+            <Button
+              loading={approve.busy}
+              disabled={busy || gate.blocked}
+              onClick={() => void approve.run()}
+            >
+              Approve
+            </Button>
+          </ActionBar>
+          <ActionMessage tone="error">{error}</ActionMessage>
         </PageSection>
       )}
       {pending && !canWeb && (
-        <Alert variant="warning" announce={false}>
-          <AlertDescription>
-            Its policy doesn't allow deciding it here.
-          </AlertDescription>
-        </Alert>
+        <StatusLine>
+          Its policy allows deciding it only outside this app
+        </StatusLine>
       )}
-      {!pending && error && <FieldError>{error}</FieldError>}
     </AppPage>
   );
 }

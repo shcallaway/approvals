@@ -8,7 +8,8 @@ import {
   DataListItem,
   EmptyState,
   Field,
-  FieldError,
+  ActionMessage,
+  isUserCancel,
   Input,
   ListRow,
   ListRowContent,
@@ -102,7 +103,8 @@ function Editor({ slug, initial }: { slug: string | null; initial: string }) {
       await queryClient.invalidateQueries({ queryKey: ["policies"] });
       navigate("/policies");
     } catch (err) {
-      setError(errorMessage(err));
+      // A dismissed passkey prompt is not an error.
+      if (!isUserCancel(err)) setError(errorMessage(err));
       setRemoving(false);
     } finally {
       setSaving(false);
@@ -149,7 +151,7 @@ function Editor({ slug, initial }: { slug: string | null; initial: string }) {
           aria-describedby="policy-format"
         />
       </Field>
-      <FieldError>{error}</FieldError>
+      <ActionMessage tone="error">{error}</ActionMessage>
       <div className="flex items-center gap-4">
         <Button
           onClick={save}
@@ -241,7 +243,7 @@ export function Policies() {
     <AppPage
       title="Policies"
       actions={
-        <Button asChild size="sm">
+        <Button asChild>
           <Link to="/policies/new">New policy</Link>
         </Button>
       }

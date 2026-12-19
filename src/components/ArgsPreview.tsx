@@ -10,7 +10,7 @@ function PolicyDiff({ lines }: { lines: string[] }) {
   return (
     <div className="space-y-1.5">
       <p className="text-sm font-medium">Approval policy change</p>
-      <pre className="max-h-96 overflow-auto rounded-md border border-border bg-muted/40 p-3 font-mono text-xs leading-relaxed">
+      <pre className="overflow-x-auto rounded-md bg-muted p-3 font-mono text-xs leading-relaxed">
         {lines.map((line, i) => (
           <span
             key={`${i}:${line}`}
@@ -45,12 +45,7 @@ export function ArgsPreview({
   return (
     <div className="space-y-3">
       {diff.length > 0 && <PolicyDiff lines={diff} />}
-      <CodeBlock
-        value={text}
-        label={label}
-        wrap
-        className="max-h-96 overflow-auto"
-      />
+      <CodeBlock value={text} label={label} wrap />
     </div>
   );
 }

@@ -1,12 +1,14 @@
 import {
+  ActionBar,
   Alert,
-  AlertDescription,
   AlertActions,
   AppPage,
   Badge,
   Button,
   Field,
-  FieldError,
+  ActionMessage,
+  StatusLine,
+  isUserCancel,
   SectionHeader,
   Select,
   SettingsSection,
@@ -18,7 +20,7 @@ import { Link } from "react-router-dom";
 import { LiveWindowStatus, useTurnOff } from "../components/AutoApprove";
 import { PasskeyNotice } from "../components/PasskeyNotice";
 import { ServerPicker } from "../components/ServerPicker";
-import { StickyBar } from "../components/StickyBar";
+
 import type { AutoApproveState, AutoApproveWindow } from "../gen/api";
 import { api, errorMessage } from "../lib/api";
 import {
@@ -199,7 +201,8 @@ function ModePicker({
       queryClient.setQueryData(AUTO_APPROVE_KEY, next);
       setDurationDraft(undefined);
     } catch (err) {
-      setError(errorMessage(err));
+      // A dismissed passkey prompt is not an error.
+      if (!isUserCancel(err)) setError(errorMessage(err));
     } finally {
       setBusy(false);
       await queryClient.invalidateQueries({ queryKey: AUTO_APPROVE_KEY });
@@ -244,12 +247,10 @@ function ModePicker({
             </Field>
           )}
           {mode === "ai" && !state.ai_live && (
-            <Alert variant="warning" announce={false}>
-              <AlertDescription>
-                The AI reviewer is still in trial: it reviews every call but all
-                of them ask you.
-              </AlertDescription>
-            </Alert>
+            <StatusLine tone="info">
+              The AI reviewer is in trial: it reviews every call, and all of
+              them still ask you
+            </StatusLine>
           )}
         </section>
 
@@ -270,7 +271,7 @@ function ModePicker({
                 Turn off
               </Button>
             </AlertActions>
-            <FieldError>{turnOffError}</FieldError>
+            <ActionMessage tone="error">{turnOffError}</ActionMessage>
           </Alert>
         )}
 
@@ -324,8 +325,8 @@ function ModePicker({
       </div>
 
       {configuring && (
-        <StickyBar pinned className="grid gap-2 sm:justify-items-start">
-          <FieldError>{error}</FieldError>
+        <ActionBar pinned className="grid gap-2 sm:justify-items-start">
+          <ActionMessage tone="error">{error}</ActionMessage>
           {needsServers && servers.length > 0 && (
             <p className="text-center text-sm text-muted-foreground sm:text-left">
               Pick at least one server.
@@ -339,7 +340,7 @@ function ModePicker({
           >
             {window ? `Switch to ${MODE_TITLES[mode]}` : "Start"} (Face ID)
           </Button>
-        </StickyBar>
+        </ActionBar>
       )}
     </>
   );

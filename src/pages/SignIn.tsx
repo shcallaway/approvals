@@ -1,4 +1,4 @@
-import { AuthScreen, Button, FieldError } from "@shcallaway/gui";
+import { ActionMessage, AuthScreen, Button } from "@shcallaway/gui";
 import { useState } from "react";
 import { useLocation } from "react-router-dom";
 import { signInUrl } from "../lib/api";
@@ -41,13 +41,13 @@ export function SignIn({
       >
         {redirecting ? "Redirecting…" : label}
       </Button>
-      <FieldError className="mt-3">
+      <ActionMessage tone="error" className="mt-3">
         {authError
           ? (ERRORS[authError] ?? ERRORS.provider)
           : unavailable
             ? "Approvals is unreachable right now."
             : null}
-      </FieldError>
+      </ActionMessage>
     </AuthScreen>
   );
 }

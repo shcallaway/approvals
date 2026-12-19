@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "@shcallaway/approvals-protocol": "https://github.com/shcallaway/approvals-protocol/releases/download/v0.3.0/shcallaway-approvals-protocol-0.3.0.tgz",
-    "@shcallaway/gui": "https://github.com/shcallaway/gui/releases/download/v2.4.0/shcallaway-gui-2.4.0.tgz",
+    "@shcallaway/gui": "https://github.com/shcallaway/gui/releases/download/v3.0.0/shcallaway-gui-3.0.0.tgz",
     "@simplewebauthn/browser": "^13.2.2",
     "@tanstack/react-query": "^5.101.4",
     "jose": "^6",
