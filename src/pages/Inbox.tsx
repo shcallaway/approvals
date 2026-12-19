@@ -16,9 +16,11 @@ import {
   ListRowTitle,
   ListRowTrailing,
   PageSection,
+  PageStack,
   SectionHeader,
   StatusLine,
   Tabs,
+  TabsContent,
   TabsList,
   TabsTrigger,
   TextLink,
@@ -326,52 +328,54 @@ export function Inbox() {
   }
 
   return (
-    <AppPage
-      title="Approvals"
-      status={q.isPending ? "loading" : q.isError ? "error" : "ready"}
-      error={q.isError ? "Approvals couldn’t be loaded." : undefined}
-      onRetry={() => void q.refetch()}
-      tabs={
-        <Tabs
-          value={view}
-          onValueChange={(v) =>
-            setParams(v === "recent" ? { view: "recent" } : {}, {
-              replace: true,
-            })
-          }
-        >
-          <TabsList>
-            <TabsTrigger value="pending">Pending</TabsTrigger>
-            <TabsTrigger value="recent">Recent</TabsTrigger>
-          </TabsList>
-        </Tabs>
+    <Tabs
+      asChild
+      value={view}
+      onValueChange={(v) =>
+        setParams(v === "recent" ? { view: "recent" } : {}, { replace: true })
       }
     >
-      {view === "pending" ? (
-        <>
-          <FirstPasskeyNotice />
+      <AppPage
+        title="Approvals"
+        status={q.isPending ? "loading" : q.isError ? "error" : "ready"}
+        error={q.isError ? "Approvals couldn’t be loaded." : undefined}
+        onRetry={() => void q.refetch()}
+        tabs={
+          q.isSuccess ? (
+            <TabsList aria-label="Approval history">
+              <TabsTrigger value="pending">Pending</TabsTrigger>
+              <TabsTrigger value="recent">Recent</TabsTrigger>
+            </TabsList>
+          ) : undefined
+        }
+      >
+        <TabsContent value="pending" className="mt-0">
+          <PageStack rhythm="compact">
+            <FirstPasskeyNotice />
+            <PageSection>
+              <DecisionQueue
+                label="Waiting for you"
+                status={<QueueStatus />}
+                items={queue}
+                decisions={[
+                  { id: "deny", label: "Deny" },
+                  { id: "approve", label: "Approve", primary: true },
+                ]}
+                onDecide={decide}
+                maxSelection={BULK_CAP}
+                linkAs={Link}
+                empty={<EmptyState>Nothing waiting for you.</EmptyState>}
+              />
+            </PageSection>
+            <RanOnTheirOwn />
+          </PageStack>
+        </TabsContent>
+        <TabsContent value="recent" className="mt-0">
           <PageSection>
-            <DecisionQueue
-              label="Waiting for you"
-              status={<QueueStatus />}
-              items={queue}
-              decisions={[
-                { id: "deny", label: "Deny" },
-                { id: "approve", label: "Approve", primary: true },
-              ]}
-              onDecide={decide}
-              maxSelection={BULK_CAP}
-              linkAs={Link}
-              empty={<EmptyState>Nothing waiting for you.</EmptyState>}
-            />
+            <History items={items} />
           </PageSection>
-          <RanOnTheirOwn />
-        </>
-      ) : (
-        <PageSection>
-          <History items={items} />
-        </PageSection>
-      )}
-    </AppPage>
+        </TabsContent>
+      </AppPage>
+    </Tabs>
   );
 }
